@@ -1,10 +1,9 @@
-# Deploys the site to GitHub Pages.
-# Manual trigger only: run it from the Actions tab once Pages is enabled
-# (Settings > Pages > Source: GitHub Actions). Add `push: branches: [main]`
-# under `on:` if you later want automatic deploys.
+# Deploys the site to GitHub Pages on every push to main (or manually).
 name: Deploy to GitHub Pages
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:

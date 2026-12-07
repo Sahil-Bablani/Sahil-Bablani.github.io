@@ -261,7 +261,7 @@ export const content: SiteContent = {
         name: 'THE ROAD SO FAR',
         description: 'This site: a retro pseudo-3D driving game built with React, TypeScript and Canvas 2D.',
         tech: ['TypeScript', 'React', 'Canvas 2D', 'Web Audio'],
-        links: [{ label: 'Source', href: 'https://github.com/Sahil-Bablani/personal-website' }],
+        links: [{ label: 'Source', href: 'https://github.com/Sahil-Bablani/Sahil-Bablani.github.io' }],
       },
     ],
     education: [

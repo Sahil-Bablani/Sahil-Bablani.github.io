@@ -141,16 +141,13 @@ WebGL would only be worth it for heavier post-processing later.
 
 ## Deployment (GitHub Pages)
 
-The build uses base path `/` and targets **https://sahil-bablani.github.io**.
-For that URL, rename the repository to `Sahil-Bablani.github.io`. A project
-repo would instead need `base: '/personal-website/'` in `vite.config.ts`.
+The site is live at **https://sahil-bablani.github.io**, served from the
+`Sahil-Bablani/Sahil-Bablani.github.io` user-site repo, so the build uses base
+path `/`.
 
-[`.github/workflows/pages.yml`](.github/workflows/pages.yml) builds, tests, and
-deploys `dist/`. It only runs **manually** (`workflow_dispatch`). To use it:
-
-1. Go to Settings → Pages → Source and choose **GitHub Actions**.
-2. Run the workflow from the Actions tab.
-3. Optionally add a `push` trigger for automatic deploys.
+[`.github/workflows/pages.yml`](.github/workflows/pages.yml) runs the tests,
+builds, and deploys `dist/` on every push to `main`. You can also run it by hand
+from the Actions tab. Pages is set to Settings → Pages → Source: **GitHub Actions**.
 
 ## Credits
 

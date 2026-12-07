@@ -1,6 +1,6 @@
 import type { StageDef } from './types';
 
-/** Chapter 5 · Seattle / Bellevue / Redmond · HPC at Microsoft. A rainy Pacific Northwest night that ends at Studio B. */
+/** Chapter 5 · Seattle / Bellevue / Redmond · High-Performance Computing. A rainy Pacific Northwest night that ends at Studio B. */
 export const seattle: StageDef = {
   id: 'seattle',
   seed: 425,

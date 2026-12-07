@@ -160,10 +160,7 @@ export const content: SiteContent = {
         'stony-brook': {
           kicker: 'CHECKPOINT 03 · STONY BROOK',
           title: 'Stony Brook University',
-          body: [
-            'The road runs past the Stony Brook University campus.',
-            TODO('Wording for Stony Brook is still undecided; replace this line once the framing is chosen.'),
-          ],
+          body: ['The road runs past the Stony Brook University campus, then keeps heading east.'],
         },
       },
       completion: {
@@ -199,22 +196,22 @@ export const content: SiteContent = {
       id: 'seattle',
       number: 5,
       location: 'Seattle / Bellevue / Redmond',
-      title: 'HPC at Microsoft',
+      title: 'High-Performance Computing',
       mood: 'Rainy Pacific Northwest night: the skyline, a floating bridge, Bellevue towers and evergreens, ending at Studio B in Redmond.',
       playable: true,
       milestones: {
         'studio-b': {
           kicker: 'CHECKPOINT 05 · REDMOND',
-          title: 'HPC at Microsoft',
+          title: 'Studio B',
           body: [
-            'Seattle, across the water to Bellevue, and on to Redmond: the Microsoft offices at Studio B.',
+            'Seattle, across the water to Bellevue, and on to Redmond: the offices at Studio B.',
             TODO('Your role and the HPC work you do.'),
           ],
         },
       },
       completion: {
         kicker: 'THE ROAD SO FAR',
-        title: 'Seattle / Bellevue / Redmond · HPC at Microsoft',
+        title: 'Seattle / Bellevue / Redmond · High-Performance Computing',
         body: [
           "Vancouver, Toronto, Long Island, Boise, and now Studio B in Redmond. That's the road so far.",
         ],

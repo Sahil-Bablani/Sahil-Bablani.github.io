@@ -35,7 +35,58 @@ export type SpriteId =
   | 'car_sedan_red'
   | 'car_hatch_teal'
   | 'car_van_silver'
-  | 'car_suv_blue';
+  | 'car_suv_blue'
+  // Shared scenery for later chapters.
+  | 'fir'
+  | 'pine_to'
+  | 'maple_orange'
+  | 'maple_red'
+  | 'cottonwood'
+  | 'sage'
+  | 'pole'
+  | 'fence'
+  | 'dune_grass'
+  | 'barrier'
+  // Toronto.
+  | 'condo_a'
+  | 'condo_b'
+  | 'shop_to_a'
+  | 'shop_to_b'
+  | 'sign_toronto'
+  | 'sign_lakeshore'
+  | 'billboard_toronto'
+  | 'car_streetcar'
+  // Long Island.
+  | 'house_a'
+  | 'house_b'
+  | 'house_c'
+  | 'barn'
+  | 'diner'
+  | 'flagpole'
+  | 'campus_hall'
+  | 'sign_stony_brook'
+  | 'lighthouse'
+  | 'sign_montauk'
+  | 'billboard_li'
+  | 'car_wagon'
+  // Boise.
+  | 'shop_bo_a'
+  | 'shop_bo_b'
+  | 'sign_capitol'
+  | 'capitol'
+  | 'water_tower'
+  | 'silo'
+  | 'sign_micron'
+  | 'tech_campus'
+  | 'billboard_boise'
+  | 'car_pickup'
+  // Seattle / Bellevue / Redmond.
+  | 'glass_a'
+  | 'glass_b'
+  | 'sign_bellevue'
+  | 'sign_redmond'
+  | 'studio_b'
+  | 'billboard_seattle';
 
 export interface SpriteMeta {
   /** Native pixel size of the art. */
@@ -78,6 +129,52 @@ export const SPRITE_META: Record<SpriteId, SpriteMeta> = {
   car_hatch_teal: { w: 96, h: 48, scale: 1, collide: true },
   car_van_silver: { w: 100, h: 60, scale: 1, collide: true },
   car_suv_blue: { w: 104, h: 54, scale: 1, collide: true },
+  fir: { w: 56, h: 128, scale: 3.4, collide: true },
+  pine_to: { w: 48, h: 112, scale: 3.2, collide: true },
+  maple_orange: { w: 72, h: 84, scale: 2.8, collide: true },
+  maple_red: { w: 72, h: 84, scale: 2.8, collide: true },
+  cottonwood: { w: 80, h: 100, scale: 3.2, collide: true },
+  sage: { w: 40, h: 20, scale: 2, collide: false },
+  pole: { w: 28, h: 120, scale: 2.8, collide: true },
+  fence: { w: 48, h: 14, scale: 2.4, collide: false },
+  dune_grass: { w: 48, h: 24, scale: 2.4, collide: false },
+  barrier: { w: 48, h: 12, scale: 2.4, collide: false },
+  condo_a: { w: 84, h: 240, scale: 3.6, collide: true },
+  condo_b: { w: 72, h: 200, scale: 3.6, collide: true },
+  shop_to_a: { w: 96, h: 112, scale: 3.4, collide: true },
+  shop_to_b: { w: 88, h: 120, scale: 3.4, collide: true },
+  sign_toronto: { w: 200, h: 56, scale: 3, collide: true },
+  sign_lakeshore: { w: 84, h: 92, scale: 2.4, collide: true },
+  billboard_toronto: { w: 128, h: 72, scale: 3, collide: true },
+  car_streetcar: { w: 110, h: 70, scale: 1, collide: true },
+  house_a: { w: 120, h: 96, scale: 3.4, collide: true },
+  house_b: { w: 120, h: 96, scale: 3.4, collide: true },
+  house_c: { w: 120, h: 96, scale: 3.4, collide: true },
+  barn: { w: 128, h: 100, scale: 3.6, collide: true },
+  diner: { w: 140, h: 96, scale: 3.2, collide: true },
+  flagpole: { w: 40, h: 120, scale: 2.6, collide: true },
+  campus_hall: { w: 220, h: 120, scale: 3.6, collide: true },
+  sign_stony_brook: { w: 140, h: 44, scale: 2.6, collide: true },
+  lighthouse: { w: 160, h: 210, scale: 4, collide: true },
+  sign_montauk: { w: 120, h: 80, scale: 2.6, collide: true },
+  billboard_li: { w: 128, h: 72, scale: 3, collide: true },
+  car_wagon: { w: 100, h: 46, scale: 1, collide: true },
+  shop_bo_a: { w: 96, h: 100, scale: 3.4, collide: true },
+  shop_bo_b: { w: 104, h: 112, scale: 3.4, collide: true },
+  sign_capitol: { w: 84, h: 92, scale: 2.4, collide: true },
+  capitol: { w: 300, h: 180, scale: 4, collide: true },
+  water_tower: { w: 60, h: 140, scale: 3.2, collide: true },
+  silo: { w: 80, h: 130, scale: 3.4, collide: true },
+  sign_micron: { w: 128, h: 84, scale: 2.6, collide: true },
+  tech_campus: { w: 320, h: 120, scale: 4, collide: true },
+  billboard_boise: { w: 128, h: 72, scale: 3, collide: true },
+  car_pickup: { w: 104, h: 52, scale: 1, collide: true },
+  glass_a: { w: 84, h: 240, scale: 3.6, collide: true },
+  glass_b: { w: 72, h: 200, scale: 3.6, collide: true },
+  sign_bellevue: { w: 128, h: 84, scale: 2.6, collide: true },
+  sign_redmond: { w: 128, h: 84, scale: 2.6, collide: true },
+  studio_b: { w: 300, h: 140, scale: 5, collide: true },
+  billboard_seattle: { w: 128, h: 72, scale: 3, collide: true },
 };
 
 /** Player car art size (see render/spriteArt.ts). */

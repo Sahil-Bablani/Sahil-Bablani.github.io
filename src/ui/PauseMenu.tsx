@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { content } from '../content/content';
 import type { Game, Snapshot } from '../game/Game';
 
 interface Props {
@@ -29,12 +30,28 @@ export function PauseMenu({ game, snap, onOpenPortfolio }: Props) {
           <button className="btn" onClick={game.replay}>
             ↻ RESTART CHAPTER
           </button>
+          <div className="chapter-select" role="group" aria-label="Chapter select">
+            <span className="chapter-select-label">CHAPTER SELECT</span>
+            {content.chapters.map((c, i) => (
+              <button
+                key={c.id}
+                className={`btn btn-chapter ${i === snap.chapter ? 'is-current' : ''}`}
+                aria-current={i === snap.chapter ? 'true' : undefined}
+                aria-label={`Chapter ${c.number}: ${c.location}`}
+                title={`${c.location} · ${c.title}`}
+                onClick={() => game.playChapter(i)}
+              >
+                <span className="btn-chapter-num">{c.number}</span>
+                <span className="btn-chapter-name">{c.location.split(/[,/]/)[0].trim()}</span>
+              </button>
+            ))}
+          </div>
           <button className="btn btn-secondary" onClick={onOpenPortfolio}>
             ▤ VIEW PORTFOLIO
           </button>
           <div className="menu-toggles">
             <button className="btn btn-toggle" aria-pressed={snap.sound} onClick={() => void game.toggleSound()}>
-              SOUND: {snap.sound ? 'ON' : 'OFF'}
+              SOUND: {snap.sound ? `ON · ♪ ${snap.track}` : 'OFF'}
             </button>
             <button className="btn btn-toggle" aria-pressed={snap.cruise} onClick={game.toggleCruise}>
               CRUISE / AUTO-DRIVE: {snap.cruise ? 'ON' : 'OFF'}

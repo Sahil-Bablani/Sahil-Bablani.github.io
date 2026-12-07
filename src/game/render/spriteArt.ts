@@ -5,6 +5,11 @@
 import { createRng, randRange } from '../rng';
 import { PLAYER_SPRITE_H, PLAYER_SPRITE_W, SPRITE_META, type SpriteId } from '../spriteMeta';
 import { ctx2d, disc, hline, makeCanvas, mix, pixelText, rect, type Ctx2D } from './canvas';
+import {
+  barrier, campusHall, capitol, colonialHouse, diner, duneGrass, FIR_COLORS, flagpole, grainSilo, highwaySign,
+  letterSign, lighthouse, monumentSign, picketFence, PINE_TO_COLORS, redBarn, roundTree, sagebrush, studioBuilding,
+  techCampus, utilityPole, waterTower,
+} from './chapterArt';
 
 export interface Emitter {
   x: number;
@@ -22,7 +27,7 @@ export interface SpriteArt {
   emitters: Emitter[];
 }
 
-interface CarColors {
+export interface CarColors {
   body: string;
   bodyHi: string;
   bodyShade: string;
@@ -37,7 +42,7 @@ interface CarColors {
   plate: string;
 }
 
-interface CarShape {
+export interface CarShape {
   w: number;
   h: number;
   roofTop: number;
@@ -58,7 +63,7 @@ interface CarShape {
   thirdBrake: boolean;
 }
 
-const PLAYER_SHAPE: CarShape = {
+export const PLAYER_SHAPE: CarShape = {
   w: PLAYER_SPRITE_W,
   h: PLAYER_SPRITE_H,
   roofTop: 1,
@@ -95,7 +100,7 @@ export const PLAYER_COLORS = (rim: string): CarColors => ({
 });
 
 /** Draws a car seen from behind (chase view). lean: -1 left turn, 0 straight, 1 right turn. */
-function drawRearCar(ctx: Ctx2D, s: CarShape, c: CarColors, lean: number, brake: boolean, frame: number): Emitter[] {
+export function drawRearCar(ctx: Ctx2D, s: CarShape, c: CarColors, lean: number, brake: boolean, frame: number): Emitter[] {
   const cx = Math.floor(s.w / 2);
   const shiftAt = (y: number) => (y >= s.tailTop ? 0 : Math.round((lean * 4 * (s.tailTop - y)) / (s.tailTop - s.roofTop)));
   const row = (y: number, half: number, color: string) => {
@@ -229,19 +234,38 @@ const TRAFFIC: Record<string, { shape: Partial<CarShape>; colors: Partial<CarCol
     shape: { w: 100, h: 60, roofTop: 1, roofHalf: 44, glassBottom: 22, glassHalfTop: 36, glassHalfBottom: 38, tailTop: 30, tailBottom: 38, bodyHalf: 47, bumperBottom: 47, tireTop: 44, tireBottom: 55, tireInner: 34, tailLen: 8, quadExhaust: false, lightBar: false },
     colors: { body: '#8d91a6', bodyHi: '#d3d7e8', bodyShade: '#5d6176' },
   },
+  car_streetcar: {
+    shape: { w: 110, h: 70, roofTop: 1, roofHalf: 46, glassBottom: 26, glassHalfTop: 40, glassHalfBottom: 42, tailTop: 34, tailBottom: 42, bodyHalf: 50, bumperBottom: 56, tireTop: 54, tireBottom: 64, tireInner: 38, tailLen: 8, quadExhaust: false, thirdBrake: true },
+    colors: { body: '#c4202c', bodyHi: '#ff7a72', bodyShade: '#7a1018', chrome: '#f0ece4' },
+  },
+  car_wagon: {
+    shape: { w: 100, h: 46, roofTop: 2, roofHalf: 26, glassBottom: 15, glassHalfTop: 24, glassHalfBottom: 29, tailTop: 19, tailBottom: 25, bodyHalf: 46, bumperBottom: 33, tireTop: 30, tireBottom: 41, tireInner: 33, tailLen: 8, quadExhaust: false },
+    colors: { body: '#d8c49a', bodyHi: '#fff0cc', bodyShade: '#8a6a44', chrome: '#e8e8f0' },
+  },
+  car_pickup: {
+    shape: { w: 104, h: 52, roofTop: 2, roofHalf: 30, glassBottom: 12, glassHalfTop: 28, glassHalfBottom: 32, tailTop: 22, tailBottom: 30, bodyHalf: 49, bumperBottom: 40, tireTop: 37, tireBottom: 48, tireInner: 35, tailLen: 6, quadExhaust: false },
+    colors: { body: '#a85a2c', bodyHi: '#e8945a', bodyShade: '#6a3418' },
+  },
   car_suv_blue: {
     shape: { w: 104, h: 54, roofTop: 1, roofHalf: 34, glassBottom: 18, glassHalfTop: 30, glassHalfBottom: 35, tailTop: 24, tailBottom: 31, bodyHalf: 49, bumperBottom: 41, tireTop: 38, tireBottom: 49, tireInner: 35, tailLen: 12, quadExhaust: false, lightBar: true },
     colors: { body: '#2a3e88', bodyHi: '#7590e6', bodyShade: '#1a275e' },
   },
 };
 
-function conifer(ctx: Ctx2D, w: number, h: number, seed: number, cedar: boolean): void {
+export interface TreeColors {
+  base: string;
+  dark: string;
+  light: string;
+  rim: string;
+}
+
+export function conifer(ctx: Ctx2D, w: number, h: number, seed: number, cedar: boolean, colors?: TreeColors): void {
   const rng = createRng(seed);
   const cx = Math.floor(w / 2);
-  const base = cedar ? '#1c4442' : '#1f4a44';
-  const dark = cedar ? '#122c2e' : '#13332f';
-  const light = cedar ? '#2d6260' : '#2e6656';
-  const rim = '#b9729a';
+  const base = colors?.base ?? (cedar ? '#1c4442' : '#1f4a44');
+  const dark = colors?.dark ?? (cedar ? '#122c2e' : '#13332f');
+  const light = colors?.light ?? (cedar ? '#2d6260' : '#2e6656');
+  const rim = colors?.rim ?? '#b9729a';
   rect(ctx, cx - 3, h - 14, 6, 14, '#3a2730');
   rect(ctx, cx - 3, h - 14, 2, 14, '#5a3a44');
   const tiers = cedar ? 7 : 5;
@@ -294,7 +318,7 @@ function blossom(ctx: Ctx2D, w: number, h: number, seed: number): void {
   for (let i = 0; i < 40; i++) rect(ctx, rng() * w, h * 0.15 + rng() * h * 0.5, 1, 1, '#fff0f6');
 }
 
-function bush(ctx: Ctx2D, w: number, h: number): void {
+export function bush(ctx: Ctx2D, w: number, h: number): void {
   const blobs: Array<[number, number, number, string]> = [
     [10, 12, 8, '#163631'],
     [22, 10, 10, '#1d443d'],
@@ -314,7 +338,7 @@ function rock(ctx: Ctx2D, w: number, h: number): void {
   hline(ctx, w / 2 - 6, w / 2 + 2, 5, '#9c92c0');
 }
 
-function lamp(ctx: Ctx2D, w: number, h: number): Emitter[] {
+export function lamp(ctx: Ctx2D, w: number, h: number): Emitter[] {
   const cx = Math.floor(w / 2);
   rect(ctx, cx - 1, 10, 3, h - 14, '#2c2840');
   rect(ctx, cx - 1, 10, 1, h - 14, '#6d6690');
@@ -330,7 +354,7 @@ function lamp(ctx: Ctx2D, w: number, h: number): Emitter[] {
   ];
 }
 
-function railing(ctx: Ctx2D, w: number, h: number): void {
+export function railing(ctx: Ctx2D, w: number, h: number): void {
   for (let x = 0; x < w; x += 8) rect(ctx, x, 2, 2, h - 2, '#77729a');
   rect(ctx, 0, 2, w, 1, '#c4bfe0');
   rect(ctx, 0, 6, w, 1, '#8f8ab0');
@@ -362,11 +386,11 @@ function neonFrame(ctx: Ctx2D, x: number, y: number, w: number, h: number, color
   rect(ctx, x + 4, y + h - 5, w - 8, 1, inner);
 }
 
-function blit(ctx: Ctx2D, src: HTMLCanvasElement, cx: number, y: number): void {
+export function blit(ctx: Ctx2D, src: HTMLCanvasElement, cx: number, y: number): void {
   ctx.drawImage(src, Math.round(cx - src.width / 2), Math.round(y));
 }
 
-function billboard(ctx: Ctx2D, w: number, h: number, lines: [string, string], color: string, accent: string): Emitter[] {
+export function billboard(ctx: Ctx2D, w: number, h: number, lines: [string, string], color: string, accent: string): Emitter[] {
   rect(ctx, 18, 50, 4, h - 50, '#24203a');
   rect(ctx, w - 22, 50, 4, h - 50, '#24203a');
   rect(ctx, 0, 0, w, 52, '#140f2c');
@@ -409,7 +433,7 @@ function gate(ctx: Ctx2D, w: number, h: number, label: string, color: string, ch
   return em;
 }
 
-function windowGrid(
+export function windowGrid(
   ctx: Ctx2D, x0: number, y0: number, x1: number, y1: number, cw: number, ch: number,
   lit: string[], dark: string, rng: () => number, litChance: number,
 ): void {
@@ -487,12 +511,15 @@ function bridgeSpan(ctx: Ctx2D, w: number, h: number): Emitter[] {
 }
 
 /** Downtown storefront: upper floors, an awning, and a glowing shop window. */
-function shop(ctx: Ctx2D, w: number, h: number, seed: number, facade: string, trim: string, awning: string, neon: string, label: string): Emitter[] {
+export function shop(
+  ctx: Ctx2D, w: number, h: number, seed: number, facade: string, trim: string, awning: string, neon: string, label: string,
+  windows: string[] = ['#ffe2a8', '#ffc7d8', '#c9ecff'],
+): Emitter[] {
   const rng = createRng(seed);
   rect(ctx, 0, 0, w, h, facade);
   rect(ctx, 0, 0, w, 3, trim);
   rect(ctx, 0, 3, w, 1, mix(facade, '#000000', 0.4));
-  windowGrid(ctx, 6, 10, w - 6, h - 48, 9, 9, ['#ffe2a8', '#ffc7d8', '#c9ecff'], mix(facade, '#000000', 0.45), rng, 0.6);
+  windowGrid(ctx, 6, 10, w - 6, h - 48, 9, 9, windows, mix(facade, '#000000', 0.45), rng, 0.6);
   // Neon blade sign.
   const sign = pixelText(label, 9, '#ffffff');
   rect(ctx, w / 2 - sign.width / 2 - 4, h - 46, sign.width + 8, 13, '#120e26');
@@ -514,7 +541,7 @@ function shop(ctx: Ctx2D, w: number, h: number, seed: number, facade: string, tr
 }
 
 /** Glass downtown tower set back from the street. */
-function tower(ctx: Ctx2D, w: number, h: number, seed: number, body: string, glass: string[]): Emitter[] {
+export function tower(ctx: Ctx2D, w: number, h: number, seed: number, body: string, glass: string[]): Emitter[] {
   const rng = createRng(seed);
   rect(ctx, 6, 10, w - 12, h - 10, body);
   rect(ctx, 0, 24, w, h - 24, mix(body, '#ffffff', 0.06));
@@ -524,7 +551,7 @@ function tower(ctx: Ctx2D, w: number, h: number, seed: number, body: string, gla
   return [{ x: w / 2, y: 1, r: 5, color: '#ff4060' }];
 }
 
-function streetSign(ctx: Ctx2D, w: number, h: number, label: string): Emitter[] {
+export function streetSign(ctx: Ctx2D, w: number, h: number, label: string): Emitter[] {
   const cx = Math.floor(w / 2);
   rect(ctx, cx - 1, 16, 3, h - 16, '#5a5878');
   rect(ctx, cx - 1, 16, 1, h - 16, '#9a97b8');
@@ -536,7 +563,7 @@ function streetSign(ctx: Ctx2D, w: number, h: number, label: string): Emitter[] 
   return [];
 }
 
-function parkSign(ctx: Ctx2D, w: number, h: number, lines: [string, string]): Emitter[] {
+export function parkSign(ctx: Ctx2D, w: number, h: number, lines: [string, string]): Emitter[] {
   rect(ctx, 14, 30, 5, h - 30, '#4a2e24');
   rect(ctx, w - 19, 30, 5, h - 30, '#4a2e24');
   rect(ctx, 0, 0, w, 36, '#5c3a2a');
@@ -615,7 +642,8 @@ function withFog(src: HTMLCanvasElement, fog: string): HTMLCanvasElement[] {
 }
 
 export interface SpriteBank {
-  sprites: Record<SpriteId, SpriteArt>;
+  /** Returns (building on first use) the art for a sprite. */
+  sprite(id: SpriteId): SpriteArt;
   /** [lean -1|0|1][brake 0|1][tire frame 0..2] */
   player: SpriteArt[][][];
 }
@@ -626,55 +654,116 @@ export interface ArtOptions {
   gateLabels: { start: string; milestone: string; finish: string };
 }
 
-/** Generates every sprite for a stage. Runs once per stage load. */
-export function buildSprites(opts: ArtOptions): SpriteBank {
-  const make = (id: SpriteId, draw: (ctx: Ctx2D, w: number, h: number) => Emitter[] | void): SpriteArt => {
-    const { w, h } = SPRITE_META[id];
-    const canvas = makeCanvas(w, h);
-    const emitters = draw(ctx2d(canvas), w, h) || [];
-    return { canvas, fogged: withFog(canvas, opts.fog), w, h, emitters };
+type Draw = (ctx: Ctx2D, w: number, h: number) => Emitter[] | void;
+
+/** Every sprite's drawing routine. Art is generated lazily, per stage (fog tint and gate labels vary). */
+function drawers(opts: ArtOptions): Record<SpriteId, Draw> {
+  const traffic = (id: string): Draw => (ctx) => {
+    const def = TRAFFIC[id];
+    const shape = { ...PLAYER_SHAPE, quadExhaust: false, thirdBrake: false, ...def.shape } as CarShape;
+    const colors = { ...PLAYER_COLORS('#ffffff'), glass: '#141a30', glassHi: '#56609a', ...def.colors } as CarColors;
+    return drawRearCar(ctx, shape, colors, 0, false, 0);
   };
-
-  const traffic = (id: SpriteId) =>
-    make(id, (ctx) => {
-      const def = TRAFFIC[id];
-      const shape = { ...PLAYER_SHAPE, quadExhaust: false, thirdBrake: false, ...def.shape } as CarShape;
-      const colors = { ...PLAYER_COLORS('#ffffff'), glass: '#141a30', glassHi: '#56609a', ...def.colors } as CarColors;
-      return drawRearCar(ctx, shape, colors, 0, false, 0);
-    });
-
-  const sprites: Record<SpriteId, SpriteArt> = {
-    conifer: make('conifer', (ctx, w, h) => conifer(ctx, w, h, 5, false)),
-    cedar: make('cedar', (ctx, w, h) => conifer(ctx, w, h, 9, true)),
-    blossom: make('blossom', (ctx, w, h) => blossom(ctx, w, h, 13)),
-    bush: make('bush', bush),
-    rock: make('rock', rock),
-    lamp: make('lamp', lamp),
-    railing: make('railing', railing),
-    sailboat: make('sailboat', sailboat),
-    billboard_welcome: make('billboard_welcome', (ctx, w, h) => billboard(ctx, w, h, ['VANCOUVER', 'BRITISH COLUMBIA'], '#ff4fa3', '#4ff0ff')),
-    billboard_title: make('billboard_title', (ctx, w, h) => billboard(ctx, w, h, ['THE ROAD', 'SO FAR'], '#4ff0ff', '#ffd24f')),
-    hospital: make('hospital', hospital),
-    bridge_span: make('bridge_span', bridgeSpan),
-    shop_a: make('shop_a', (ctx, w, h) => shop(ctx, w, h, 31, '#5a3050', '#d48aa8', '#c0284f', '#ff4fa3', 'CAFE')),
-    shop_b: make('shop_b', (ctx, w, h) => shop(ctx, w, h, 37, '#2e3a66', '#8fb0ff', '#2f8a86', '#4ff0ff', 'BOOKS')),
-    shop_c: make('shop_c', (ctx, w, h) => shop(ctx, w, h, 41, '#4a3a2e', '#e0b080', '#8f6bd8', '#ffd24f', 'NOODLES')),
-    tower_a: make('tower_a', (ctx, w, h) => tower(ctx, w, h, 43, '#26244e', ['#9fd0ff', '#ffe2a8', '#6fb6e6'])),
-    tower_b: make('tower_b', (ctx, w, h) => tower(ctx, w, h, 53, '#2e2246', ['#ffd88a', '#ffb4c8', '#c9ecff'])),
-    sign_robson: make('sign_robson', (ctx, w, h) => streetSign(ctx, w, h, 'ROBSON ST')),
-    sign_stanley: make('sign_stanley', (ctx, w, h) => parkSign(ctx, w, h, ['STANLEY PARK', 'SEAWALL · BROCKTON POINT'])),
-    sign_brockton: make('sign_brockton', (ctx, w, h) => parkSign(ctx, w, h, ['BROCKTON POINT', 'TOTEM POLES'])),
-    totem_a: make('totem_a', (ctx, w, h) => totem(ctx, w, h, 3, true)),
-    totem_b: make('totem_b', (ctx, w, h) => totem(ctx, w, h, 8, false)),
-    totem_c: make('totem_c', (ctx, w, h) => totem(ctx, w, h, 15, false)),
-    gate_start: make('gate_start', (ctx, w, h) => gate(ctx, w, h, opts.gateLabels.start, '#4ff0ff', false)),
-    gate_milestone: make('gate_milestone', (ctx, w, h) => gate(ctx, w, h, opts.gateLabels.milestone, '#ffd24f', false)),
-    gate_finish: make('gate_finish', (ctx, w, h) => gate(ctx, w, h, opts.gateLabels.finish, '#ff4fa3', true)),
+  return {
+    conifer: (ctx, w, h) => conifer(ctx, w, h, 5, false),
+    cedar: (ctx, w, h) => conifer(ctx, w, h, 9, true),
+    blossom: (ctx, w, h) => blossom(ctx, w, h, 13),
+    bush,
+    rock,
+    lamp,
+    railing,
+    sailboat,
+    billboard_welcome: (ctx, w, h) => billboard(ctx, w, h, ['VANCOUVER', 'BRITISH COLUMBIA'], '#ff4fa3', '#4ff0ff'),
+    billboard_title: (ctx, w, h) => billboard(ctx, w, h, ['THE ROAD', 'SO FAR'], '#4ff0ff', '#ffd24f'),
+    hospital,
+    bridge_span: bridgeSpan,
+    shop_a: (ctx, w, h) => shop(ctx, w, h, 31, '#5a3050', '#d48aa8', '#c0284f', '#ff4fa3', 'CAFE'),
+    shop_b: (ctx, w, h) => shop(ctx, w, h, 37, '#2e3a66', '#8fb0ff', '#2f8a86', '#4ff0ff', 'BOOKS'),
+    shop_c: (ctx, w, h) => shop(ctx, w, h, 41, '#4a3a2e', '#e0b080', '#8f6bd8', '#ffd24f', 'NOODLES'),
+    tower_a: (ctx, w, h) => tower(ctx, w, h, 43, '#26244e', ['#9fd0ff', '#ffe2a8', '#6fb6e6']),
+    tower_b: (ctx, w, h) => tower(ctx, w, h, 53, '#2e2246', ['#ffd88a', '#ffb4c8', '#c9ecff']),
+    sign_robson: (ctx, w, h) => streetSign(ctx, w, h, 'ROBSON ST'),
+    sign_stanley: (ctx, w, h) => parkSign(ctx, w, h, ['STANLEY PARK', 'SEAWALL · BROCKTON POINT']),
+    sign_brockton: (ctx, w, h) => parkSign(ctx, w, h, ['BROCKTON POINT', 'TOTEM POLES']),
+    totem_a: (ctx, w, h) => totem(ctx, w, h, 3, true),
+    totem_b: (ctx, w, h) => totem(ctx, w, h, 8, false),
+    totem_c: (ctx, w, h) => totem(ctx, w, h, 15, false),
+    gate_start: (ctx, w, h) => gate(ctx, w, h, opts.gateLabels.start, '#4ff0ff', false),
+    gate_milestone: (ctx, w, h) => gate(ctx, w, h, opts.gateLabels.milestone, '#ffd24f', false),
+    gate_finish: (ctx, w, h) => gate(ctx, w, h, opts.gateLabels.finish, '#ff4fa3', true),
     car_sedan_white: traffic('car_sedan_white'),
     car_sedan_red: traffic('car_sedan_red'),
     car_hatch_teal: traffic('car_hatch_teal'),
     car_van_silver: traffic('car_van_silver'),
     car_suv_blue: traffic('car_suv_blue'),
+    car_streetcar: traffic('car_streetcar'),
+    car_wagon: traffic('car_wagon'),
+    car_pickup: traffic('car_pickup'),
+    // Shared scenery.
+    fir: (ctx, w, h) => conifer(ctx, w, h, 19, true, FIR_COLORS),
+    pine_to: (ctx, w, h) => conifer(ctx, w, h, 23, false, PINE_TO_COLORS),
+    maple_orange: (ctx, w, h) => roundTree(ctx, w, h, 29, ['#7a2e14', '#c4561c', '#e8842a', '#ffc25a']),
+    maple_red: (ctx, w, h) => roundTree(ctx, w, h, 33, ['#5e1420', '#a8262c', '#d8483a', '#ff8a5a']),
+    cottonwood: (ctx, w, h) => roundTree(ctx, w, h, 39, ['#3c5a1c', '#5e7e26', '#8aa63a', '#d4c860'], '#5a4632'),
+    sage: (ctx, w, h) => sagebrush(ctx, w, h, 7),
+    pole: utilityPole,
+    fence: picketFence,
+    dune_grass: (ctx, w, h) => duneGrass(ctx, w, h, 17),
+    barrier,
+    // Toronto.
+    condo_a: (ctx, w, h) => tower(ctx, w, h, 61, '#0e1e22', ['#3fd0b0', '#9fe8d8', '#e0b860', '#1f8a7a']),
+    condo_b: (ctx, w, h) => tower(ctx, w, h, 67, '#101a24', ['#6ab8d8', '#3fd0b0', '#f0d08a']),
+    shop_to_a: (ctx, w, h) => shop(ctx, w, h, 71, '#1a2a2c', '#3fd0b0', '#0e5a52', '#3fd0b0', 'RECORDS', ['#9fe8d8', '#e0b860', '#3fd0b0']),
+    shop_to_b: (ctx, w, h) => shop(ctx, w, h, 73, '#22201c', '#d8b060', '#6a5428', '#e0b860', 'EATS', ['#f4e2b0', '#9fe8d8', '#e0b860']),
+    sign_toronto: (ctx, w, h) => letterSign(ctx, w, h, 'TORONTO', ['#3fd0b0', '#e0b860', '#5ab8e8', '#3fd0b0', '#e0b860', '#5ab8e8', '#3fd0b0']),
+    sign_lakeshore: (ctx, w, h) => streetSign(ctx, w, h, 'LAKE SHORE'),
+    billboard_toronto: (ctx, w, h) => billboard(ctx, w, h, ['TORONTO', 'ONTARIO'], '#3fd0b0', '#e0b860'),
+    // Long Island.
+    house_a: (ctx, w, h) => colonialHouse(ctx, w, h, '#f2ecdc', '#2a3a5a', '#4a4a52'),
+    house_b: (ctx, w, h) => colonialHouse(ctx, w, h, '#a8bcc8', '#f2ecdc', '#3a3a42'),
+    house_c: (ctx, w, h) => colonialHouse(ctx, w, h, '#e8d4a0', '#2a4a32', '#5a3a30'),
+    barn: redBarn,
+    diner,
+    flagpole,
+    campus_hall: (ctx, w, h) => campusHall(ctx, w, h, 83),
+    sign_stony_brook: (ctx, w, h) => monumentSign(ctx, w, h, ['STONY BROOK', 'UNIVERSITY'], '#5a1e22', '#ffffff', '#e8c87a'),
+    lighthouse,
+    sign_montauk: (ctx, w, h) => highwaySign(ctx, w, h, ['MONTAUK', 'POINT'], 'up'),
+    billboard_li: (ctx, w, h) => billboard(ctx, w, h, ['LONG ISLAND', 'SUFFOLK COUNTY, NY'], '#ff8a4f', '#ffe08a'),
+    // Boise.
+    shop_bo_a: (ctx, w, h) => shop(ctx, w, h, 89, '#7a4a32', '#e8c08a', '#2a6a4a', '#ffd24f', 'GROCER', ['#ffe2a8', '#fff0cc', '#c9ecff']),
+    shop_bo_b: (ctx, w, h) => shop(ctx, w, h, 97, '#5a3a2a', '#f0d0a0', '#a8282a', '#ff8a4f', 'THEATRE', ['#ffe2a8', '#ffd08a', '#c9ecff']),
+    sign_capitol: (ctx, w, h) => streetSign(ctx, w, h, 'CAPITOL BLVD'),
+    capitol,
+    water_tower: waterTower,
+    silo: grainSilo,
+    sign_micron: (ctx, w, h) => highwaySign(ctx, w, h, ['MICRON HQ', 'TURN LEFT'], 'left'),
+    tech_campus: (ctx, w, h) => techCampus(ctx, w, h, 101),
+    billboard_boise: (ctx, w, h) => billboard(ctx, w, h, ['BOISE', 'IDAHO'], '#ff8a4f', '#ffd24f'),
+    // Seattle / Bellevue / Redmond.
+    glass_a: (ctx, w, h) => tower(ctx, w, h, 103, '#14242c', ['#8ad0e8', '#c8f0ff', '#ffe2a8']),
+    glass_b: (ctx, w, h) => tower(ctx, w, h, 107, '#18222e', ['#6ab8d8', '#d8f4ff', '#a8e8c8']),
+    sign_bellevue: (ctx, w, h) => highwaySign(ctx, w, h, ['BELLEVUE', 'REDMOND'], 'up'),
+    sign_redmond: (ctx, w, h) => highwaySign(ctx, w, h, ['REDMOND', 'STUDIO B'], 'right'),
+    studio_b: (ctx, w, h) => studioBuilding(ctx, w, h, 109, 'STUDIO B'),
+    billboard_seattle: (ctx, w, h) => billboard(ctx, w, h, ['SEATTLE', 'WASHINGTON'], '#4ff0d0', '#9fd0ff'),
+  };
+}
+
+/** Sprite art for one stage. Sprites are drawn on first use and cached. */
+export function buildSprites(opts: ArtOptions): SpriteBank {
+  const draw = drawers(opts);
+  const cache = new Map<SpriteId, SpriteArt>();
+  const sprite = (id: SpriteId): SpriteArt => {
+    let art = cache.get(id);
+    if (!art) {
+      const { w, h } = SPRITE_META[id];
+      const canvas = makeCanvas(w, h);
+      const emitters = draw[id](ctx2d(canvas), w, h) || [];
+      art = { canvas, fogged: withFog(canvas, opts.fog), w, h, emitters };
+      cache.set(id, art);
+    }
+    return art;
   };
 
   const colors = PLAYER_COLORS(opts.carRim);
@@ -687,5 +776,5 @@ export function buildSprites(opts: ArtOptions): SpriteBank {
       }),
     ),
   );
-  return { sprites, player };
+  return { sprite, player };
 }

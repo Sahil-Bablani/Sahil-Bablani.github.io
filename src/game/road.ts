@@ -119,10 +119,11 @@ export function buildTrack(stage: StageDef): Track {
       addSection(s.length, s.curve ?? 0, s.hill ?? 0, water);
     }
   }
-  city = false;
   const finishIndex = segments.length;
-  // Run-off after the finish so the camera has road to look at while coasting.
-  addSection(DRAW_DISTANCE + 80, 0, -lastY() / SEGMENT_LENGTH, null);
+  // Run-off after the finish so the camera has road to look at while coasting
+  // (it keeps the last section's surroundings so the final view stays in place).
+  addSection(DRAW_DISTANCE + 80, 0, -lastY() / SEGMENT_LENGTH, stage.sections[stage.sections.length - 1]?.water ?? null);
+  city = false;
 
   const startIndex = START_INDEX;
   segments[startIndex].marker = 'start';
@@ -168,7 +169,9 @@ export function buildTrack(stage: StageDef): Track {
       addSprite(i, rule.sprite, side === 'left' ? -mag : mag);
     }
   }
-  for (const l of stage.landmarks) addSprite(indexAt(l.at), l.sprite, l.offset);
+  // Landmarks may sit past the finish (at > 1), e.g. a destination just beyond the final gate.
+  const landmarkAt = (t: number) => Math.min(segments.length - 1, Math.max(startIndex, Math.round(startIndex + t * span)));
+  for (const l of stage.landmarks) addSprite(landmarkAt(l.at), l.sprite, l.offset);
 
   return {
     segments,

@@ -1,4 +1,4 @@
-import { getChapter } from '../content/content';
+import { getChapter, type Chapter } from '../content/content';
 import { FAST_FORWARD_SCALE, FIXED_STEP, MAX_FRAME_DT, MAX_SPEED, TOP_SPEED_KMH } from './constants';
 import { AudioEngine } from './audio';
 import { initialGameState, reduce, simulates, type GameEvent, type GameState, type Phase } from './gameState';
@@ -6,7 +6,7 @@ import { Input, type InputAction } from './input';
 import { buildTrack, type Track } from './road';
 import { Renderer } from './render/renderer';
 import { createWorld, milestoneProgress, progress, setCruise, skipAhead, stepWorld, type World } from './sim';
-import { FIRST_STAGE, getStage } from './stages';
+import { STAGE_ORDER, stageAt } from './stages';
 import type { StageDef } from './stages/types';
 import { runFixedSteps, type DriveInput } from './vehicle';
 
@@ -15,10 +15,28 @@ export interface Snapshot {
   storyId: string | null;
   run: number;
   sound: boolean;
+  /** Name of the chapter soundtrack. */
+  track: string;
   fastForward: boolean;
   cruise: boolean;
   reducedMotion: boolean;
+  /** Index of the chapter being driven. */
+  chapter: number;
+  /** Large chapter title card shown over the road during transitions. */
+  banner: Banner | null;
 }
+
+export interface Banner {
+  key: string;
+  kicker: string;
+  title: string;
+}
+
+/** Seconds: fade to black starts, screen fully black (stage swap), fade-in done. */
+const FADE_START = 0.5;
+const FADE_BLACK = 1.3;
+const FADE_END = 2.3;
+const BANNER_TIME = 3.2;
 
 export interface HudData {
   speedKmh: number;
@@ -40,8 +58,15 @@ export interface GameOptions {
 export class Game {
   readonly input = new Input();
   readonly audio = new AudioEngine();
-  readonly stage: StageDef;
-  readonly milestones: Array<{ id: string; at: number }>;
+  stage: StageDef;
+  milestones: Array<{ id: string; at: number }>;
+  private chapterIndex = 0;
+  private tracks = new Map<number, Track>();
+  /** Seconds into a chapter-to-chapter transition, or null when not transitioning. */
+  private transition: number | null = null;
+  private swapped = false;
+  private banner: Banner | null = null;
+  private bannerTime = 0;
   private track: Track;
   private world: World;
   private renderer: Renderer;
@@ -60,8 +85,8 @@ export class Game {
   private offAction: () => void;
 
   constructor(canvas: HTMLCanvasElement, private opts: GameOptions) {
-    this.stage = getStage(FIRST_STAGE);
-    this.track = buildTrack(this.stage);
+    this.stage = stageAt(0);
+    this.track = this.trackFor(0);
     this.world = createWorld(this.stage, this.track);
     this.renderer = new Renderer(canvas, this.stage);
     this.reducedMotion = opts.reducedMotion;
@@ -90,10 +115,50 @@ export class Game {
       storyId: this.state.storyId,
       run: this.state.run,
       sound: this.audio.enabled,
+      track: this.audio.trackName,
       fastForward: this.fastForward,
       cruise: this.world.vehicle.cruise,
       reducedMotion: this.reducedMotion,
+      chapter: this.chapterIndex,
+      banner: this.banner,
     };
+  }
+
+  private trackFor(index: number): Track {
+    let track = this.tracks.get(index);
+    if (!track) {
+      track = buildTrack(stageAt(index));
+      this.tracks.set(index, track);
+    }
+    return track;
+  }
+
+  /** Loads a chapter's road and scenery. `carry` keeps the car's momentum across a seamless hand-off. */
+  private loadChapter(index: number, carry?: World['vehicle']): void {
+    this.chapterIndex = index;
+    this.stage = stageAt(index);
+    this.track = this.trackFor(index);
+    this.world = createWorld(this.stage, this.track);
+    if (carry) {
+      const v = this.world.vehicle;
+      v.speed = carry.speed;
+      v.x = Math.max(-0.8, Math.min(0.8, carry.x));
+      v.cruise = carry.cruise;
+      v.cruiseSpeed = carry.cruiseSpeed;
+    }
+    this.milestones = milestoneProgress(this.world);
+    this.renderer.setStage(this.stage);
+    this.audio.setTrack(index);
+  }
+
+  private showBanner(key: string, kicker: string, title: string): void {
+    this.banner = { key, kicker, title };
+    this.bannerTime = 0;
+  }
+
+  private chapterBanner(): void {
+    const c = this.chapter;
+    this.showBanner(`ch-${this.chapterIndex}-${this.state.run}`, `CHAPTER ${c.number} · ${c.location.toUpperCase()}`, c.title);
   }
 
   private emit(): void {
@@ -111,12 +176,15 @@ export class Game {
     const prev = this.state;
     this.state = reduce(this.state, event);
     if (this.state.run !== prev.run) this.resetRun();
+    else if (this.state.chapter !== this.chapterIndex) this.loadChapter(this.state.chapter, this.world.vehicle);
     if (this.state.phase === 'story' && prev.phase !== 'story') this.audio.chime();
     this.emit();
   }
 
   private resetRun(): void {
-    this.world = createWorld(this.stage, this.track);
+    this.transition = null;
+    this.loadChapter(this.state.chapter);
+    this.chapterBanner();
     this.acc = 0;
     this.fastForward = false;
     this.input.reset();
@@ -128,6 +196,20 @@ export class Game {
   resume = (): void => this.dispatch({ type: 'RESUME' });
   dismissStory = (): void => this.dispatch({ type: 'DISMISS_STORY' });
   replay = (): void => this.dispatch({ type: 'REPLAY' });
+  /** Restarts the drive at a chapter (pause menu chapter select). */
+  playChapter = (index: number): void => {
+    const phase = this.state.phase;
+    if (phase === 'paused' || phase === 'complete') this.dispatch({ type: 'REPLAY', chapter: index });
+    else {
+      if (phase !== 'title') this.dispatch({ type: 'QUIT' });
+      this.dispatch({ type: 'START', chapter: index });
+    }
+  };
+  /** Restarts the whole road from chapter 1. */
+  replayFromStart = (): void => this.playChapter(0);
+  get chapterCount(): number {
+    return STAGE_ORDER.length;
+  }
   quit = (): void => this.dispatch({ type: 'QUIT' });
 
   toggleCruise = (): void => {
@@ -173,7 +255,7 @@ export class Game {
     if (on && this.state.phase === 'playing') this.dispatch({ type: 'PAUSE' });
   }
 
-  get chapter() {
+  get chapter(): Chapter {
     return getChapter(this.stage.id);
   }
 
@@ -233,21 +315,37 @@ export class Game {
       const scale = this.fastForward && phase === 'playing' ? FAST_FORWARD_SCALE : 1;
       this.acc = runFixedSteps(this.acc, dt * scale, FIXED_STEP, (step) => {
         if (!simulates(this.state.phase)) return;
-        const ev = stepWorld(this.world, input, step, { autopilot: this.state.phase === 'complete' });
+        const autopilot = this.state.phase === 'complete' || this.transition !== null;
+        const ev = stepWorld(this.world, autopilot ? { ...input, steer: 0 } : input, step, { autopilot });
         if (ev.bumped) this.audio.bump();
         if (ev.milestone) this.dispatch({ type: 'MILESTONE', id: ev.milestone });
         if (ev.finished) {
-          this.fastForward = false;
-          this.dispatch({ type: 'FINISH' });
+          if (this.chapterIndex + 1 < STAGE_ORDER.length) {
+            // Roll straight on into the next chapter.
+            this.transition = 0;
+            this.swapped = false;
+            this.showBanner(`done-${this.chapterIndex}-${this.state.run}`, `CHAPTER ${this.chapter.number} COMPLETE`, this.chapter.location);
+          } else {
+            this.fastForward = false;
+            this.dispatch({ type: 'FINISH' });
+          }
         }
       });
+      if (this.transition !== null && this.state.phase === 'playing') this.advanceTransition(dt);
       if (this.world.vehicle.cruise !== this.snap.cruise) this.emit();
     } else {
       this.world.time += dt;
     }
 
     const braking = phase === 'title' || phase === 'complete' || input.brake > 0 || (phase !== 'playing' && this.world.vehicle.speed < 1);
-    this.renderer.render(this.world, { phase, dt, reducedMotion: this.reducedMotion, braking });
+    if (this.banner) {
+      this.bannerTime += dt;
+      if (this.bannerTime > BANNER_TIME && this.transition === null) {
+        this.banner = null;
+        this.emit();
+      }
+    }
+    this.renderer.render(this.world, { phase, dt, reducedMotion: this.reducedMotion, braking, fade: this.fade() });
 
     const v = this.world.vehicle;
     const speedPct = v.speed / MAX_SPEED;
@@ -266,6 +364,26 @@ export class Game {
       };
       this.hudListeners.forEach((l) => l(hud));
     }
+  }
+
+  private fade(): number {
+    const t = this.transition;
+    if (t === null) return 0;
+    if (t < FADE_START) return 0;
+    if (t < FADE_BLACK) return (t - FADE_START) / (FADE_BLACK - FADE_START);
+    return Math.max(0, 1 - (t - FADE_BLACK) / (FADE_END - FADE_BLACK));
+  }
+
+  private advanceTransition(dt: number): void {
+    if (this.transition === null) return;
+    this.transition += dt;
+    if (!this.swapped && this.transition >= FADE_BLACK) {
+      this.swapped = true;
+      this.dispatch({ type: 'NEXT_CHAPTER', count: STAGE_ORDER.length });
+      this.chapterBanner();
+      this.emit();
+    }
+    if (this.transition >= FADE_END) this.transition = null;
   }
 
   dispose(): void {

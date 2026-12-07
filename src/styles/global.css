@@ -290,3 +290,26 @@ p.placeholder { display: block; border: 1px dashed rgba(255, 209, 102, 0.5); pad
   .touch-controls { position: fixed; bottom: max(24px, env(safe-area-inset-bottom)); }
   .touch-btn { width: 72px; height: 72px; }
 }
+
+/* Chapter title card that sweeps in during chapter transitions. */
+.chapter-banner {
+  position: absolute; left: 0; right: 0; top: 30%; z-index: 4; pointer-events: none;
+  text-align: center; text-shadow: 0 3px 0 #000, 0 0 18px rgba(0,0,0,0.8);
+  animation: chapter-banner 3.2s ease-out forwards;
+}
+.chapter-banner-kicker { margin: 0; font-size: clamp(10px, 1.4cqw, 16px); letter-spacing: 0.3em; color: var(--cyan); }
+.chapter-banner-title { margin: 0.3em 0 0; font-size: clamp(18px, 3.6cqw, 44px); letter-spacing: 0.08em; color: #fff; text-transform: uppercase; }
+@keyframes chapter-banner {
+  0% { opacity: 0; transform: translateY(8px); letter-spacing: 0.5em; }
+  15%, 75% { opacity: 1; transform: none; }
+  100% { opacity: 0; }
+}
+.reduced-motion .chapter-banner { animation: chapter-banner-fade 3.2s linear forwards; }
+@keyframes chapter-banner-fade { 0%, 80% { opacity: 1; } 100% { opacity: 0; } }
+
+.chapter-select { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.chapter-select-label { grid-column: 1 / -1; font-size: 0.75em; letter-spacing: 0.2em; opacity: 0.75; }
+.menu-list .btn-chapter { width: auto; min-width: 0; padding: 0.45em 0.2em; flex-direction: column; justify-content: center; gap: 0.2em; }
+.btn-chapter-num { font-size: 1.15em; }
+.btn-chapter-name { font-size: 0.6em; letter-spacing: 0.02em; font-weight: 400; opacity: 0.85; text-align: center; line-height: 1.15; overflow-wrap: anywhere; }
+.btn-chapter.is-current { border-color: var(--cyan); color: var(--cyan); }

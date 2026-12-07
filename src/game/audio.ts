@@ -1,19 +1,26 @@
 /**
- * Procedural Web Audio: an engine synth plus a small original synthwave loop.
+ * Procedural Web Audio: an engine synth plus one original synthesized soundtrack per
+ * chapter (see soundtracks.ts), crossfaded on chapter changes.
  * Muted by default; the AudioContext is only created after a user gesture enables sound.
  */
+import { SOUNDTRACKS, type Soundtrack } from './soundtracks';
+
 type Ctx = AudioContext;
 
 const midiToHz = (m: number) => 440 * Math.pow(2, (m - 69) / 12);
+const MUSIC_LEVEL = 0.32;
+const CROSSFADE = 2.5;
 
-// A minor: Am – F – C – G (one bar each). Original pattern.
-const CHORDS = [
-  [57, 60, 64],
-  [53, 57, 60],
-  [48, 52, 55],
-  [55, 59, 62],
-];
-const BPM = 104;
+/** One playing soundtrack with its own bus, echo and sequencer position. */
+interface Voice {
+  track: Soundtrack;
+  bus: GainNode;
+  nodes: AudioNode[];
+  step: number;
+  nextNoteTime: number;
+  /** AudioContext time after which the voice is silent and can be dropped. */
+  endAt: number | null;
+}
 
 export class AudioEngine {
   private ctx: Ctx | null = null;
@@ -22,12 +29,26 @@ export class AudioEngine {
   private engineFilter: BiquadFilterNode | null = null;
   private oscA: OscillatorNode | null = null;
   private oscB: OscillatorNode | null = null;
-  private musicBus: GainNode | null = null;
   private noise: AudioBuffer | null = null;
   private timer: number | null = null;
-  private nextNoteTime = 0;
-  private step = 0;
+  private voices: Voice[] = [];
   private _enabled = false;
+  private track = 0;
+
+  /** Selects the chapter soundtrack, crossfading if music is playing. */
+  setTrack(index: number): void {
+    const next = Math.max(0, Math.min(SOUNDTRACKS.length - 1, index));
+    if (next === this.track) return;
+    this.track = next;
+    if (this.timer === null || !this.ctx) return;
+    const t = this.ctx.currentTime;
+    for (const v of this.voices) this.fadeOut(v, t, CROSSFADE);
+    this.voices.push(this.createVoice(SOUNDTRACKS[next], t, CROSSFADE));
+  }
+
+  get trackName(): string {
+    return SOUNDTRACKS[this.track].name;
+  }
 
   get enabled(): boolean {
     return this._enabled;
@@ -79,21 +100,6 @@ export class AudioEngine {
     a.start();
     b.start();
     Object.assign(this, { oscA: a, oscB: b, engineFilter: filter, engineGain: eg });
-
-    // Music bus with a feedback echo.
-    const bus = ctx.createGain();
-    bus.gain.value = 0.32;
-    const delay = ctx.createDelay(1);
-    delay.delayTime.value = (60 / BPM) * 0.75;
-    const fb = ctx.createGain();
-    fb.gain.value = 0.32;
-    const wet = ctx.createGain();
-    wet.gain.value = 0.3;
-    bus.connect(master);
-    bus.connect(delay);
-    delay.connect(fb).connect(delay);
-    delay.connect(wet).connect(master);
-    this.musicBus = bus;
 
     const len = ctx.sampleRate * 0.5;
     const buf = ctx.createBuffer(1, len, ctx.sampleRate);
@@ -160,7 +166,7 @@ export class AudioEngine {
     src.stop(t + dur + 0.05);
   }
 
-  private kick(t: number) {
+  private kick(t: number, dest: AudioNode) {
     const ctx = this.ctx!;
     const o = ctx.createOscillator();
     const g = ctx.createGain();
@@ -168,42 +174,113 @@ export class AudioEngine {
     o.frequency.exponentialRampToValueAtTime(40, t + 0.18);
     g.gain.setValueAtTime(0.7, t);
     g.gain.exponentialRampToValueAtTime(0.0001, t + 0.3);
-    o.connect(g).connect(this.musicBus!);
+    o.connect(g).connect(dest);
     o.start(t);
     o.stop(t + 0.35);
   }
 
+  private createVoice(track: Soundtrack, t: number, fadeIn: number): Voice {
+    const ctx = this.ctx!;
+    const bus = ctx.createGain();
+    bus.gain.setValueAtTime(fadeIn > 0 ? 0.0001 : MUSIC_LEVEL, t);
+    if (fadeIn > 0) bus.gain.linearRampToValueAtTime(MUSIC_LEVEL, t + fadeIn);
+    const delay = ctx.createDelay(2);
+    delay.delayTime.value = (60 / track.bpm) * track.echo;
+    const fb = ctx.createGain();
+    fb.gain.value = track.echoFeedback;
+    const wet = ctx.createGain();
+    wet.gain.value = 0.3;
+    bus.connect(this.master!);
+    bus.connect(delay);
+    delay.connect(fb).connect(delay);
+    delay.connect(wet).connect(this.master!);
+    return { track, bus, nodes: [bus, delay, fb, wet], step: 0, nextNoteTime: t + 0.1, endAt: null };
+  }
+
+  private fadeOut(v: Voice, t: number, dur: number) {
+    if (v.endAt !== null) return;
+    v.bus.gain.cancelScheduledValues(t);
+    v.bus.gain.setValueAtTime(v.bus.gain.value, t);
+    v.bus.gain.linearRampToValueAtTime(0.0001, t + dur);
+    // Leave time for the echo tail before disconnecting.
+    v.endAt = t + dur + 3;
+  }
+
   private startMusic() {
     if (this.timer !== null || !this.ctx) return;
-    this.nextNoteTime = this.ctx.currentTime + 0.1;
+    this.voices.push(this.createVoice(SOUNDTRACKS[this.track], this.ctx.currentTime, 0.6));
     this.timer = window.setInterval(() => this.schedule(), 25);
   }
 
   private stopMusic() {
     if (this.timer !== null) window.clearInterval(this.timer);
     this.timer = null;
+    for (const v of this.voices) for (const n of v.nodes) n.disconnect();
+    this.voices = [];
     if (this.engineGain && this.ctx) this.engineGain.gain.setTargetAtTime(0, this.ctx.currentTime, 0.05);
   }
 
   private schedule() {
     const ctx = this.ctx;
-    const bus = this.musicBus;
-    if (!ctx || !bus) return;
-    const sixteenth = 60 / BPM / 4;
-    while (this.nextNoteTime < ctx.currentTime + 0.12) {
-      const t = this.nextNoteTime;
-      const s = this.step % 64;
-      const chord = CHORDS[Math.floor(s / 16)];
-      const inBar = s % 16;
-      if (inBar % 4 === 0) this.kick(t);
-      if (inBar === 4 || inBar === 12) this.noiseHit(t, 0.18, 1800, 0.25, bus);
-      if (inBar % 2 === 1) this.noiseHit(t, 0.04, 7000, 0.06, bus, true);
-      if (inBar % 2 === 0) this.tone(midiToHz(chord[0] - 24 + (inBar % 8 === 6 ? 12 : 0)), t, sixteenth * 1.8, 'sawtooth', 0.12, bus);
-      const arp = chord[[0, 1, 2, 1][inBar % 4]] + (inBar >= 8 ? 12 : 0);
-      this.tone(midiToHz(arp + 12), t, sixteenth * 0.9, 'square', 0.035, bus);
-      this.nextNoteTime += sixteenth;
-      this.step++;
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    this.voices = this.voices.filter((v) => {
+      if (v.endAt !== null && now > v.endAt) {
+        for (const n of v.nodes) n.disconnect();
+        return false;
+      }
+      return true;
+    });
+    for (const v of this.voices) {
+      const sixteenth = 60 / v.track.bpm / 4;
+      while (v.nextNoteTime < now + 0.12) {
+        // Stop sequencing a fading voice once it is inaudible; its echo keeps ringing.
+        if (v.endAt === null || v.nextNoteTime < v.endAt - 3) this.playStep(v, v.nextNoteTime, sixteenth);
+        v.nextNoteTime += sixteenth;
+        v.step++;
+      }
     }
+  }
+
+  private playStep(v: Voice, t: number, sixteenth: number) {
+    const tr = v.track;
+    const bus = v.bus;
+    const s = v.step % 64;
+    const chord = tr.chords[Math.floor(s / 16)];
+    const inBar = s % 16;
+    if (tr.kick.includes(inBar)) this.kick(t, bus);
+    if (tr.snare.includes(inBar)) this.noiseHit(t, 0.18, 1800, 0.25, bus);
+    if (tr.hat.includes(inBar)) this.noiseHit(t, 0.04, 7000, tr.hatVol, bus, true);
+    if (tr.bass.includes(inBar)) {
+      const root = chord[0] - 24 + (tr.bassUp.includes(inBar) ? 12 : 0);
+      this.tone(midiToHz(root), t, sixteenth * 1.8, tr.bassType, tr.bassVol, bus);
+    }
+    const a = tr.arp[inBar % tr.arp.length];
+    if (a !== null && a !== undefined) {
+      const note = chord[a % chord.length] + tr.arpShift + (inBar >= 8 && tr.arp.length <= 8 ? 12 : 0);
+      this.tone(midiToHz(note), t, sixteenth * 0.9, tr.arpType, tr.arpVol, bus);
+    }
+    if (tr.padVol > 0 && inBar === 0) {
+      for (const m of chord) this.pad(midiToHz(m), t, sixteenth * 16, tr.padType, tr.padVol, bus);
+    }
+  }
+
+  /** Slow-attack sustained note through a low-pass, for chord beds. */
+  private pad(freq: number, t: number, dur: number, type: OscillatorType, vol: number, dest: AudioNode) {
+    const ctx = this.ctx!;
+    const o = ctx.createOscillator();
+    o.type = type;
+    o.frequency.value = freq;
+    const f = ctx.createBiquadFilter();
+    f.type = 'lowpass';
+    f.frequency.value = 1200;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(vol, t + dur * 0.3);
+    g.gain.linearRampToValueAtTime(0.0001, t + dur);
+    o.connect(f).connect(g).connect(dest);
+    o.start(t);
+    o.stop(t + dur + 0.05);
   }
 
   dispose(): void {

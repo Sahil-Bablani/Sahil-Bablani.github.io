@@ -4,13 +4,21 @@ A developer portfolio you can drive. Visitors take a black luxury coupe through
 stylized chapters of my life in a retro, OutRun-style pseudo-3D arcade racer.
 A plain, accessible HTML portfolio is always one click (or `#portfolio`) away.
 
-**Status:** vertical slice. Chapter 1 (Vancouver, BC) is playable; chapters 2–6
-appear in the portfolio's route list as *coming soon*.
+**Status:** all five chapters are playable as one continuous drive. A full
+run takes about 2:15 at full throttle and about 2:50 on cruise control. Each
+chapter fades into the next and carries the car's speed across. The pause
+menu can jump to any chapter.
 
-Chapter 1 follows a stylized personal route (not a literal map): it starts at
-BC Children's Hospital, crosses a bridge with the downtown skyline ahead, and
-reaches the **Home · Robson Street** checkpoint. It then goes through Stanley
-Park, past the Brockton Point totem poles, and ends on the open waterfront.
+| # | Chapter | Route (stylized, not a literal map) | Mood | Soundtrack |
+| --- | --- | --- | --- | --- |
+| 1 | Vancouver, BC | BC Children's Hospital → bridge and downtown reveal → **Home · Robson Street** → Stanley Park and the Brockton Point totem poles → waterfront | cool blue-purple dusk, petals | *Harbour Lights* (A-minor synthwave) |
+| 2 | Toronto, ON | lakeshore with the tower on the skyline → downtown condos and streetcars → lakeshore | dark teal and gold winter night, snow | *Lakeshore After Midnight* (slow half-time, F minor) |
+| 3 | Suffolk County & Stony Brook, NY | suburbs → past the Stony Brook campus → farmland → dunes → Montauk Point lighthouse | warm golden-hour Americana, leaves | *Out East* (warm G major) |
+| 4 | Boise, ID | downtown → up Capitol Blvd toward the dome → the left turn → high desert → Micron headquarters | wide-open sunny afternoon, dust | *Capitol Blvd* (driving D major) |
+| 5 | Seattle / Bellevue / Redmond | wet freeway with the needle on the skyline → floating bridge → Bellevue towers → firs → Studio B | rainy Pacific Northwest night | *Studio B* (reflective electronica, C major) |
+
+Landmarks are original, stylized pixel art. There are no real logos or
+trademarks.
 
 ## Quick start
 
@@ -37,8 +45,8 @@ npm run preview    # serve the production build
 | Pause menu / close story card | `Esc` | ❚❚ button |
 | Start / continue | `Enter` | tap |
 
-The pause menu also has *Skip to next checkpoint*, *Restart*, *View portfolio*,
-a reduced-motion toggle, and *Quit to title*.
+The pause menu also has *Skip to next checkpoint*, *Restart*, chapter select
+(1–5), *View portfolio*, a reduced-motion toggle, and *Quit to title*.
 
 ## Editing the content
 
@@ -61,13 +69,15 @@ Nothing biographical is hard-coded anywhere else.
 
 ### Adding or tuning a stage
 
-Stages are data. [`src/game/stages/vancouver.ts`](src/game/stages/vancouver.ts)
-describes the track (sections of curves and hills), scenery rules, landmarks,
+Stages are data. Each file in [`src/game/stages/`](src/game/stages/) (for example
+[`vancouver.ts`](src/game/stages/vancouver.ts)) describes the track (sections of curves and hills), scenery rules, landmarks,
 milestone positions, colour palette, parallax backdrop layers, weather, and
 traffic. To add a chapter, write a new `StageDef` (types in
 [`src/game/stages/types.ts`](src/game/stages/types.ts)), register it in
-[`src/game/stages/index.ts`](src/game/stages/index.ts), and set
-`playable: true` on the chapter in the content config.
+`STAGE_ORDER` in [`src/game/stages/index.ts`](src/game/stages/index.ts) (the
+driving order), add a soundtrack at the same index in
+[`src/game/soundtracks.ts`](src/game/soundtracks.ts), and set `playable: true`
+on the chapter in the content config.
 
 Useful section and scenery options:
 
@@ -88,7 +98,9 @@ src/
     sim.ts                world: track position, traffic, collisions, autopilot, milestones
     road.ts               builds the segment track from stage data
     stages/               stage definitions (data only)
-    audio.ts              procedural WebAudio engine/chime, muted by default
+    audio.ts              procedural WebAudio engine, chime and music sequencer
+                          (crossfades between chapters), muted by default
+    soundtracks.ts        the five original chapter soundtracks, as data
     render/               Canvas 2D pseudo-3D renderer, backdrops, pixel-art sprites
   ui/                     React: title screen, HUD, story cards, pause menu,
                           touch controls, portfolio
@@ -109,7 +121,7 @@ are cheap 2D tricks:
 
 - a quarter-resolution glow buffer composited additively (bloom)
 - distance fog
-- particles (petals or rain, set per stage)
+- particles (petals, rain, snow, leaves or dust, set per stage)
 - a vignette and CSS scanlines
 
 WebGL would only be worth it for heavier post-processing later.
@@ -146,8 +158,14 @@ deploys `dist/`. It only runs **manually** (`workflow_dispatch`). To use it:
   impressions. The totem poles are generic, stylized pixel art made as a
   respectful nod to Brockton Point. They do not reproduce any specific pole
   or its designs.
-- Audio is synthesized at runtime with the Web Audio API. There are no
-  recorded or licensed music or sound files.
+- Other chapter landmarks are also generic impressions: the lakeshore tower,
+  Stony Brook campus, Montauk lighthouse, Boise capitol dome, the Micron campus,
+  and the Studio B building. They carry text labels only, never logos. Toronto's
+  palette is a dark teal-and-gold *mood* and uses no logos or other marks.
+- Audio is synthesized at runtime with the Web Audio API. The five chapter
+  soundtracks are original chord progressions and patterns written for this
+  project ([`soundtracks.ts`](src/game/soundtracks.ts)). There are no
+  recorded, sampled or licensed music or sound files.
 - The pseudo-3D road technique follows Jake Gordon's well-known write-up and
   [javascript-racer](https://github.com/jakesgordon/javascript-racer) (MIT).
   The code here is a fresh TypeScript implementation.

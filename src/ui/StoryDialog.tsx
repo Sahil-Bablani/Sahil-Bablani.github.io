@@ -18,7 +18,6 @@ export function StoryDialog({ game, storyId, onOpenPortfolio }: Props) {
     primaryRef.current?.focus({ preventScroll: true });
   }, [storyId]);
   if (!card) return null;
-  const next = content.chapters.find((c) => c.number === chapter.number + 1);
   const complete = storyId === null;
 
   return (
@@ -40,17 +39,12 @@ export function StoryDialog({ game, storyId, onOpenPortfolio }: Props) {
             ))}
           </p>
         )}
-        {complete && next && (
-          <p className="card-next">
-            NEXT: CHAPTER {next.number} · {next.location.toUpperCase()} <span className="badge">COMING SOON</span>
-          </p>
-        )}
         {complete && <p className="card-ending">{content.ending}</p>}
         <div className="card-actions">
           {complete ? (
             <>
-              <button ref={primaryRef} className="btn btn-primary" onClick={game.replay}>
-                ↻ REPLAY
+              <button ref={primaryRef} className="btn btn-primary" onClick={game.replayFromStart}>
+                ↻ DRIVE IT AGAIN
               </button>
               <button className="btn btn-secondary" onClick={onOpenPortfolio}>
                 VIEW PORTFOLIO

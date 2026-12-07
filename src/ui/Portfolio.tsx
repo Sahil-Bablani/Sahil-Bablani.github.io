@@ -157,7 +157,7 @@ export function Portfolio({ onClose, notice }: Props) {
 
         <section id="pf-route" aria-labelledby="pf-route-h">
           <h2 id="pf-route-h">The Route</h2>
-          <p>The game is organised as six chapters. Chapter 1 is drivable today; the rest are on the way.</p>
+          <p>The game is one continuous drive through these chapters, about two minutes end to end. Pick any chapter from the pause menu.</p>
           <ol className="pf-route">
             {content.chapters.map((c) => (
               <li key={c.id} className={c.playable ? 'is-playable' : ''}>

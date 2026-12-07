@@ -18,9 +18,12 @@ const EMPTY: Snapshot = {
   storyId: null,
   run: 0,
   sound: false,
+  track: '',
   fastForward: false,
   cruise: false,
   reducedMotion: false,
+  chapter: 0,
+  banner: null,
 };
 const noopSubscribe = () => () => {};
 
@@ -64,13 +67,19 @@ export function GameView({ suspended, onOpenPortfolio, onFatal }: Props) {
           ref={canvasRef}
           className="screen-canvas"
           role="img"
-          aria-label="Pixel-art driving scene: a black coupe on a coastal road at dusk"
+          aria-label="Pixel-art driving scene: a black coupe on the road through the chapters of a life"
         />
         <div className="scanlines" aria-hidden="true" />
         {game && (
           <>
             {phase === 'title' && <TitleScreen game={game} touch={touch} onOpenPortfolio={onOpenPortfolio} />}
             {phase !== 'title' && <Hud game={game} snap={snap} />}
+            {snap.banner && (phase === 'playing' || phase === 'paused') && (
+              <div key={snap.banner.key} className="chapter-banner" role="status">
+                <p className="chapter-banner-kicker">{snap.banner.kicker}</p>
+                <p className="chapter-banner-title">{snap.banner.title}</p>
+              </div>
+            )}
             {phase === 'playing' && touch && <TouchControls game={game} />}
             {phase === 'story' && snap.storyId && <StoryDialog game={game} storyId={snap.storyId} onOpenPortfolio={onOpenPortfolio} />}
             {phase === 'complete' && <StoryDialog game={game} storyId={null} onOpenPortfolio={onOpenPortfolio} />}

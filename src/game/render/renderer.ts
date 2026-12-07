@@ -16,7 +16,7 @@ import type { Phase } from '../gameState';
 import { findSegment, interpolate, percentRemaining, type Point, type Segment } from '../road';
 import type { World } from '../sim';
 import { SPRITE_META } from '../spriteMeta';
-import type { StageDef } from '../stages/types';
+import type { ParticleKind, StageDef } from '../stages/types';
 import { HORIZON_Y, LAYER_W, buildBackdrop, buildSky, buildStars, buildSun, drawLayer, type BackdropArt, type Star } from './backdrop';
 import { ctx2d, makeCanvas, type Ctx2D } from './canvas';
 import { buildSprites, type SpriteArt, type SpriteBank } from './spriteArt';
@@ -26,6 +26,8 @@ export interface FrameInfo {
   dt: number;
   reducedMotion: boolean;
   braking: boolean;
+  /** 0..1 black overlay used for chapter transitions. */
+  fade?: number;
 }
 
 interface Particle {
@@ -40,7 +42,22 @@ interface Particle {
 }
 
 const GLOW_SCALE = 4;
-const PETALS = ['#ffd1e3', '#f3a6c8', '#ffffff', '#e27fae'];
+const PARTICLE_COLORS: Record<ParticleKind, string[]> = {
+  petals: ['#ffd1e3', '#f3a6c8', '#ffffff', '#e27fae'],
+  rain: ['#9fb4ff', '#b8d0e8'],
+  snow: ['#ffffff', '#dff4f0', '#c8e8e0'],
+  leaves: ['#e8842a', '#c4561c', '#ffc25a', '#a8262c'],
+  dust: ['#e8c890', '#d8a870', '#f4dcb0'],
+};
+
+interface StageArt {
+  bank: SpriteBank;
+  sky: HTMLCanvasElement;
+  sun: HTMLCanvasElement | null;
+  stars: Star[];
+  layers: BackdropArt[];
+  vignette: HTMLCanvasElement;
+}
 
 const fogAt = (distance: number, density: number) => 1 / Math.exp(distance * distance * density);
 const wrap = (v: number, m: number) => ((v % m) + m) % m;
@@ -63,42 +80,57 @@ export class Renderer {
   private ctx: Ctx2D;
   private glow: HTMLCanvasElement;
   private glowCtx: Ctx2D;
-  private bank: SpriteBank;
-  private sky: HTMLCanvasElement;
-  private sun: HTMLCanvasElement | null;
-  private stars: Star[];
-  private layers: BackdropArt[];
-  private vignette: HTMLCanvasElement;
+  private bank!: SpriteBank;
+  private sky!: HTMLCanvasElement;
+  private sun!: HTMLCanvasElement | null;
+  private stars!: Star[];
+  private layers!: BackdropArt[];
+  private vignette!: HTMLCanvasElement;
   private particles: Particle[] = [];
   private effects: Particle[] = [];
   private t = 0;
   private wheel = 0;
-  private stage: StageDef;
+  private stage!: StageDef;
+  private cache = new Map<string, StageArt>();
 
   constructor(canvas: HTMLCanvasElement, stage: StageDef) {
     canvas.width = VIEW_W;
     canvas.height = VIEW_H;
     this.ctx = ctx2d(canvas);
-    this.stage = stage;
     this.glow = makeCanvas(VIEW_W / GLOW_SCALE, VIEW_H / GLOW_SCALE);
     this.glowCtx = ctx2d(this.glow);
-    const p = stage.palette;
-    this.bank = buildSprites({ fog: p.fog, carRim: p.carRim, gateLabels: stage.gateLabels });
-    this.sky = buildSky(p);
-    this.sun = p.sun ? buildSun(p.sun) : null;
-    this.stars = buildStars(p.stars, stage.seed);
-    this.layers = buildBackdrop(stage.backdrop);
-    this.vignette = this.buildVignette();
+    this.setStage(stage);
+  }
+
+  /** Switches the scenery, palette and particles to another chapter (art is cached per chapter). */
+  setStage(stage: StageDef): void {
+    if (this.stage === stage) return;
+    this.stage = stage;
+    let art = this.cache.get(stage.id);
+    if (!art) {
+      const p = stage.palette;
+      art = {
+        bank: buildSprites({ fog: p.fog, carRim: p.carRim, gateLabels: stage.gateLabels }),
+        sky: buildSky(p),
+        sun: p.sun ? buildSun(p.sun) : null,
+        stars: buildStars(p.stars, stage.seed),
+        layers: buildBackdrop(stage.backdrop),
+        vignette: this.buildVignette(p.vignette ?? 'rgba(8,4,20,0.55)'),
+      };
+      this.cache.set(stage.id, art);
+    }
+    ({ bank: this.bank, sky: this.sky, sun: this.sun, stars: this.stars, layers: this.layers, vignette: this.vignette } = art);
+    this.particles = [];
     const count = stage.particles?.density ?? 0;
     for (let i = 0; i < count; i++) this.particles.push(this.spawnParticle(true, 0));
   }
 
-  private buildVignette(): HTMLCanvasElement {
+  private buildVignette(color: string): HTMLCanvasElement {
     const c = makeCanvas(VIEW_W, VIEW_H);
     const ctx = ctx2d(c);
     const g = ctx.createRadialGradient(VIEW_W / 2, VIEW_H * 0.55, VIEW_H * 0.35, VIEW_W / 2, VIEW_H * 0.55, VIEW_W * 0.62);
     g.addColorStop(0, 'rgba(0,0,0,0)');
-    g.addColorStop(1, 'rgba(8,4,20,0.55)');
+    g.addColorStop(1, color);
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, VIEW_W, VIEW_H);
     return c;
@@ -153,7 +185,7 @@ export class Renderer {
         this.poly(e1, y1 + 1, x1 - w1 - r1, y1 + 1, x2 - w2 - r2, y2, e2, y2, p.sidewalk[i]);
         if ((seg.index * 7 + Math.floor(this.t * 5)) % 4 === 0 && e1 > 4) {
           const gx = ((seg.index * 53) % 97) / 97;
-          ctx.fillStyle = '#ffb0c8';
+          ctx.fillStyle = p.glint ?? '#ffb0c8';
           ctx.fillRect(Math.round(e1 * gx * 0.9), y1, Math.max(2, Math.round(w1 / 60)), 1);
         }
       }
@@ -164,7 +196,7 @@ export class Renderer {
         this.poly(x1 + w1 + r1, y1 + 1, e1, y1 + 1, e2, y2, x2 + w2 + r2, y2, p.sidewalk[i]);
         if ((seg.index * 11 + Math.floor(this.t * 5)) % 4 === 0 && e1 < VIEW_W - 4) {
           const gx = ((seg.index * 31) % 89) / 89;
-          ctx.fillStyle = '#ffb0c8';
+          ctx.fillStyle = p.glint ?? '#ffb0c8';
           ctx.fillRect(Math.round(e1 + (VIEW_W - e1) * gx * 0.9), y1, Math.max(2, Math.round(w1 / 60)), 1);
         }
       }
@@ -233,15 +265,16 @@ export class Renderer {
   private spawnParticle(anywhere: boolean, pct: number): Particle {
     const kind = this.stage.particles?.kind ?? 'petals';
     const fromCenter = !anywhere && pct > 0.35;
+    const colors = PARTICLE_COLORS[kind];
     return {
       x: fromCenter ? VIEW_W / 2 + (Math.random() - 0.5) * 200 : Math.random() * VIEW_W,
       y: fromCenter ? VIEW_H * 0.42 + (Math.random() - 0.5) * 70 : anywhere ? Math.random() * VIEW_H : -4,
-      vx: kind === 'rain' ? -20 : (Math.random() - 0.5) * 24,
-      vy: kind === 'rain' ? 260 : 14 + Math.random() * 18,
+      vx: kind === 'rain' ? -20 : kind === 'dust' ? 30 + Math.random() * 30 : (Math.random() - 0.5) * 24,
+      vy: kind === 'rain' ? 260 : kind === 'snow' ? 10 + Math.random() * 14 : kind === 'dust' ? 2 + Math.random() * 6 : 14 + Math.random() * 18,
       life: 0,
       max: 99,
-      color: kind === 'rain' ? '#9fb4ff' : PETALS[Math.floor(Math.random() * PETALS.length)],
-      size: kind === 'rain' ? 1 : Math.random() < 0.3 ? 2 : 1,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      size: kind === 'rain' || kind === 'dust' ? 1 : Math.random() < 0.3 ? 2 : 1,
     };
   }
 
@@ -255,7 +288,7 @@ export class Renderer {
       p.life += dt;
       p.x += (p.vx + Math.sin(this.t * 2 + i) * 6 + (p.x - cx) * pct * 2.2) * dt;
       p.y += (p.vy + (p.y - cy) * pct * 2.2) * dt;
-      if (p.x < -6 || p.x > VIEW_W + 6 || p.y > VIEW_H + 6) this.particles[i] = this.spawnParticle(false, pct);
+      if (p.x < -6 || p.x > VIEW_W + 6 || p.y > VIEW_H + 6 || p.y < -8) this.particles[i] = this.spawnParticle(false, pct);
       const grow = 1 + Math.min(2, Math.abs(p.x - cx) / cx) * pct;
       ctx.fillStyle = p.color;
       if (rain) ctx.fillRect(Math.round(p.x), Math.round(p.y), 1, 4 + pct * 6);
@@ -309,14 +342,15 @@ export class Renderer {
     // Sky, stars, sun.
     ctx.drawImage(this.sky, 0, 0);
     const starOffset = yaw * 0.03 * LAYER_W;
+    const [starDim, starBright, starGlow] = pal.starColors ?? ['#c9c2ff', '#ffffff', '#b9b0ff'];
     for (const s of this.stars) {
       const x = wrap(s.x - starOffset, LAYER_W);
       if (x >= VIEW_W) continue;
       const tw = motion ? 0.45 + 0.55 * Math.abs(Math.sin(this.t * 1.5 + s.phase)) : 0.8;
       ctx.globalAlpha = tw * (s.bright ? 1 : 0.6);
-      ctx.fillStyle = s.bright ? '#ffffff' : '#c9c2ff';
+      ctx.fillStyle = s.bright ? starBright : starDim;
       ctx.fillRect(Math.round(x), s.y, 1, 1);
-      if (s.bright && tw > 0.9) this.addGlow(x, s.y, 5, '#b9b0ff', 0.4);
+      if (s.bright && tw > 0.9) this.addGlow(x, s.y, 5, starGlow, 0.4);
     }
     ctx.globalAlpha = 1;
     if (this.sun && pal.sun) {
@@ -328,7 +362,7 @@ export class Renderer {
         this.addGlow(x, sy, pal.sun.radius * 3.2, pal.sun.glow, 0.85);
       }
     }
-    this.addGlow(VIEW_W / 2, HORIZON_Y + 4, VIEW_W * 0.6, '#ff6a8a', 0.25);
+    this.addGlow(VIEW_W / 2, HORIZON_Y + 4, VIEW_W * 0.6, pal.horizonGlow ?? '#ff6a8a', 0.25);
 
     for (const layer of this.layers) {
       const x = drawLayer(ctx, layer, yaw);
@@ -370,13 +404,13 @@ export class Renderer {
         const scale = interpolate(seg.p1.screen.scale, seg.p2.screen.scale, percent);
         const sx = interpolate(seg.p1.screen.x, seg.p2.screen.x, percent) + (scale * car.offset * ROAD_WIDTH * VIEW_W) / 2;
         const sy = interpolate(seg.p1.screen.y, seg.p2.screen.y, percent);
-        this.drawSprite(this.bank.sprites[car.sprite], 1, scale, sx, sy, -0.5, seg.clip, seg.fog);
+        this.drawSprite(this.bank.sprite(car.sprite), 1, scale, sx, sy, -0.5, seg.clip, seg.fog);
       }
       for (const s of seg.sprites) {
         const scale = seg.p1.screen.scale;
         const sx = seg.p1.screen.x + (scale * s.offset * ROAD_WIDTH * VIEW_W) / 2;
         const align = s.offset === 0 ? -0.5 : s.offset < 0 ? -1 : 0;
-        this.drawSprite(this.bank.sprites[s.id], SPRITE_META[s.id].scale, scale, sx, seg.p1.screen.y, align, seg.clip, seg.fog);
+        this.drawSprite(this.bank.sprite(s.id), SPRITE_META[s.id].scale, scale, sx, seg.p1.screen.y, align, seg.clip, seg.fog);
       }
       if (seg === playerSeg) this.drawPlayer(world, f, playerPercent, camX, dt);
     }
@@ -411,6 +445,12 @@ export class Renderer {
     ctx.globalCompositeOperation = 'source-over';
     ctx.drawImage(this.vignette, 0, 0);
     ctx.restore();
+    if (f.fade && f.fade > 0) {
+      ctx.globalAlpha = Math.min(1, f.fade);
+      ctx.fillStyle = '#05030c';
+      ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+      ctx.globalAlpha = 1;
+    }
   }
 
   private drawPlayer(world: World, f: FrameInfo, playerPercent: number, camX: number, dt: number): void {

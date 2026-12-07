@@ -108,11 +108,14 @@ function mountains(layer: Extract<BackdropLayer, { kind: 'mountains' }>): Backdr
 
 function skyline(layer: Extract<BackdropLayer, { kind: 'skyline' }>): BackdropArt {
   const waterH = layer.water ? layer.water.height + BASE_EXTRA : BASE_EXTRA;
-  const h = layer.height + waterH;
+  const kind = layer.tower ?? 'saucer';
+  // Extra room above the buildings for very tall signature towers.
+  const headroom = kind === 'cn' || kind === 'needle' ? Math.round(layer.height * 0.5) : 0;
+  const h = headroom + layer.height + waterH;
   const c = makeCanvas(LAYER_W, h);
   const ctx = ctx2d(c);
   const rng = createRng(layer.seed);
-  const ground = layer.height;
+  const ground = headroom + layer.height;
   const emitters: Emitter[] = [];
   const x0 = Math.floor(layer.from * LAYER_W);
   const x1 = Math.floor(layer.to * LAYER_W);
@@ -124,32 +127,90 @@ function skyline(layer: Extract<BackdropLayer, { kind: 'skyline' }>): BackdropAr
     buildings.push({ x, w, top: ground - Math.min(layer.height - 4, bh) });
     x += w - Math.round(randRange(rng, 0, 3));
   }
-  // Slim observation tower with a saucer top.
-  const tx = Math.round(x0 + (x1 - x0) * 0.62);
-  buildings.push({ x: tx, w: 6, top: 6 });
+  const tx = Math.round(x0 + (x1 - x0) * (layer.towerAt ?? 0.62));
+  const neonChance = layer.neonChance ?? 0.3;
 
-  const draw = (b: { x: number; w: number; top: number }, isTower: boolean) => {
+  const draw = (b: { x: number; w: number; top: number }) => {
     rect(ctx, b.x, b.top, b.w, ground - b.top, layer.color);
     rect(ctx, b.x + b.w - 2, b.top, 2, ground - b.top, layer.shade);
-    if (isTower) {
-      rect(ctx, b.x - 5, b.top, b.w + 10, 4, layer.color);
-      rect(ctx, b.x - 5, b.top + 1, b.w + 10, 1, pick(rng, layer.windows));
-      rect(ctx, b.x + 2, b.top - 6, 1, 6, layer.shade);
-      emitters.push({ x: b.x + 2, y: b.top - 6, r: 3, color: '#ff4060' });
-      return;
-    }
     for (let y = b.top + 3; y < ground - 2; y += 3) {
       for (let x = b.x + 1; x < b.x + b.w - 2; x += 2) {
         if (rng() < 0.38) rect(ctx, x, y, 1, 1, pick(rng, layer.windows));
       }
     }
-    if (rng() < 0.3) {
+    if (rng() < neonChance) {
       const neon = pick(rng, layer.neon);
       rect(ctx, b.x, b.top, b.w, 1, neon);
       emitters.push({ x: b.x + b.w / 2, y: b.top, r: 4, color: neon });
     }
   };
-  buildings.forEach((b) => draw(b, b.x === tx && b.w === 6));
+  buildings.forEach((b) => draw(b));
+
+  const beacon = (x: number, y: number) => emitters.push({ x, y, r: 3, color: '#ff4060' });
+  if (kind === 'saucer') {
+    const top = 6;
+    rect(ctx, tx, top, 6, ground - top, layer.color);
+    rect(ctx, tx + 4, top, 2, ground - top, layer.shade);
+    rect(ctx, tx - 5, top, 16, 4, layer.color);
+    rect(ctx, tx - 5, top + 1, 16, 1, pick(rng, layer.windows));
+    rect(ctx, tx + 2, top - 6, 1, 6, layer.shade);
+    beacon(tx + 2, 0);
+  } else if (kind === 'cn') {
+    // Tall tapered shaft, a main pod with a lit ring, a small upper pod and a long antenna.
+    const top = Math.max(0, ground - Math.round(layer.height * 1.45));
+    const podY = top + Math.round((ground - top) * 0.36);
+    for (let y = podY; y < ground; y++) {
+      const half = Math.round(2 + ((y - podY) / (ground - podY)) * 4);
+      hline(ctx, tx - half, tx + half, y, layer.color);
+      hline(ctx, tx + half - 1, tx + half, y, layer.shade);
+    }
+    rect(ctx, tx - 1, top + 14, 3, podY - top - 14, layer.color);
+    rect(ctx, tx, top, 1, 14, layer.shade);
+    const ring = pick(rng, layer.neon);
+    rect(ctx, tx - 6, podY - 4, 13, 3, layer.color);
+    rect(ctx, tx - 7, podY - 1, 15, 3, layer.color);
+    rect(ctx, tx - 7, podY, 15, 1, ring);
+    rect(ctx, tx - 5, podY - 3, 11, 1, pick(rng, layer.windows));
+    rect(ctx, tx - 2, top + 24, 5, 3, layer.color);
+    rect(ctx, tx - 2, top + 25, 5, 1, ring);
+    emitters.push({ x: tx, y: podY, r: 8, color: ring });
+    beacon(tx, top);
+  } else if (kind === 'needle') {
+    // Pinched legs, a flying-saucer top house and a thin spire.
+    const top = Math.max(0, ground - Math.round(layer.height * 1.3));
+    const head = top + 12;
+    for (let y = head + 4; y < ground; y++) {
+      const t = (y - head) / (ground - head);
+      const half = Math.round(1 + Math.abs(t - 0.62) * 9);
+      rect(ctx, tx - half, y, 2, 1, layer.color);
+      rect(ctx, tx + half - 1, y, 2, 1, layer.shade);
+    }
+    hline(ctx, tx - 10, tx + 10, head, layer.color);
+    hline(ctx, tx - 9, tx + 9, head + 1, pick(rng, layer.neon));
+    hline(ctx, tx - 7, tx + 7, head + 2, layer.color);
+    hline(ctx, tx - 4, tx + 4, head + 3, layer.color);
+    hline(ctx, tx - 5, tx + 5, head - 1, layer.color);
+    rect(ctx, tx, top, 1, head - top - 1, layer.shade);
+    emitters.push({ x: tx, y: head + 1, r: 7, color: layer.neon[0] });
+    beacon(tx, top);
+  } else if (kind === 'dome') {
+    // A capitol: wide colonnaded base, drum, dome and lantern.
+    const baseTop = ground - Math.round(layer.height * 0.32);
+    rect(ctx, tx - 26, baseTop, 53, ground - baseTop, layer.color);
+    rect(ctx, tx - 26, baseTop, 53, 1, layer.windows[0]);
+    for (let x = tx - 24; x < tx + 26; x += 3) rect(ctx, x, baseTop + 3, 1, ground - baseTop - 4, layer.shade);
+    const drumTop = baseTop - 10;
+    rect(ctx, tx - 10, drumTop, 21, 10, layer.color);
+    for (let x = tx - 9; x < tx + 10; x += 3) rect(ctx, x, drumTop + 2, 1, 7, pick(rng, layer.windows));
+    for (let r = 0; r < 10; r++) {
+      const half = Math.round(Math.sqrt(1 - (r / 10) ** 2) * 10);
+      hline(ctx, tx - half, tx + half, drumTop - r, layer.color);
+      hline(ctx, tx + Math.round(half * 0.4), tx + half, drumTop - r, layer.shade);
+    }
+    rect(ctx, tx - 1, drumTop - 16, 3, 6, layer.color);
+    rect(ctx, tx, drumTop - 19, 1, 3, layer.shade);
+    emitters.push({ x: tx, y: drumTop - 6, r: 10, color: layer.windows[0] });
+  }
 
   if (layer.water) {
     const w = layer.water;

@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { FIXED_STEP } from './constants';
 import { buildTrack } from './road';
 import { createWorld, milestoneProgress, progress, setCruise, skipAhead, stepWorld, type World } from './sim';
-import { getStage, STAGES } from './stages';
+import { getStage, STAGE_ORDER, STAGES } from './stages';
+import { SOUNDTRACKS } from './soundtracks';
 import { getChapter } from '../content/content';
 
 const vancouver = getStage('vancouver');
@@ -77,5 +78,31 @@ describe('stage progression', () => {
     skipAhead(world);
     expect(progress(world)).toBeGreaterThan(0.85);
     expect(drive(world, 15).finished).toBe(true);
+  });
+});
+
+describe('chapter chain', () => {
+  it('has a unique id and checkpoint per chapter, and a soundtrack for each', () => {
+    const ids = STAGE_ORDER.map((s) => s.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    const milestones = STAGE_ORDER.flatMap((s) => s.milestones.map((m) => m.id));
+    expect(new Set(milestones).size).toBe(milestones.length);
+    expect(SOUNDTRACKS.length).toBe(STAGE_ORDER.length);
+  });
+
+  it('every chapter reaches its checkpoints and finish, for a full run of about two minutes', () => {
+    let total = 0;
+    for (const stage of STAGE_ORDER) {
+      const world = createWorld(stage);
+      setCruise(world.vehicle, true);
+      const { milestones, finished, seconds } = drive(world, 120);
+      expect(finished, stage.id).toBe(true);
+      expect(milestones, stage.id).toEqual(stage.milestones.map((m) => m.id));
+      expect(seconds, stage.id).toBeGreaterThan(18);
+      expect(seconds, stage.id).toBeLessThan(50);
+      total += seconds;
+    }
+    expect(total).toBeGreaterThan(100);
+    expect(total).toBeLessThan(190);
   });
 });

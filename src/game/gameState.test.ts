@@ -41,4 +41,28 @@ describe('game state machine', () => {
     expect(reduce(replay, { type: 'QUIT' }).phase).toBe('title');
     expect(reduce(replay, { type: 'REPLAY' })).toBe(replay);
   });
+
+  it('rolls through chapters within one run, keeping progress, and stops at the last', () => {
+    const s1 = run({ type: 'START' }, { type: 'MILESTONE', id: 'home' }, { type: 'DISMISS_STORY' }, { type: 'NEXT_CHAPTER', count: 5 });
+    expect(s1).toMatchObject({ phase: 'playing', chapter: 1, run: 1, reached: ['home'] });
+    const last = [2, 3, 4, 5].reduce<GameState>((s) => reduce(s, { type: 'NEXT_CHAPTER', count: 5 }), s1);
+    expect(last.chapter).toBe(4);
+    expect(reduce(last, { type: 'FINISH' }).phase).toBe('complete');
+  });
+
+  it('only changes chapter while driving or paused', () => {
+    expect(reduce(initialGameState, { type: 'NEXT_CHAPTER', count: 5 })).toBe(initialGameState);
+    const story = run({ type: 'START' }, { type: 'MILESTONE', id: 'home' });
+    expect(reduce(story, { type: 'NEXT_CHAPTER', count: 5 })).toBe(story);
+    const paused = run({ type: 'START' }, { type: 'PAUSE' });
+    expect(reduce(paused, { type: 'NEXT_CHAPTER', count: 5 }).chapter).toBe(1);
+  });
+
+  it('starts or replays from a selected chapter with a fresh run', () => {
+    expect(run({ type: 'START', chapter: 3 })).toMatchObject({ phase: 'playing', chapter: 3, run: 1 });
+    const done = run({ type: 'START', chapter: 4 }, { type: 'FINISH' });
+    expect(reduce(done, { type: 'REPLAY', chapter: 0 })).toMatchObject({ phase: 'playing', chapter: 0, run: 2, reached: [] });
+    const paused = run({ type: 'START' }, { type: 'NEXT_CHAPTER', count: 5 }, { type: 'PAUSE' });
+    expect(reduce(paused, { type: 'REPLAY', chapter: 2 })).toMatchObject({ phase: 'playing', chapter: 2, run: 2 });
+  });
 });

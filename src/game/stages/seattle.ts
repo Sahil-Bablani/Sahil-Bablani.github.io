@@ -11,8 +11,11 @@ export const seattle: StageDef = {
     // 0.00–0.20 · Seattle freeway in the rain.
     { length: 90, ground: 'city' },
     { length: 160, curve: 2, hill: 6, ground: 'city' },
-    // 0.20–0.43 · Across the floating bridge, water on both sides.
-    { length: 280, curve: -1, water: 'both' },
+    // 0.20–0.43 · Out of the tunnel and across the I-90 floating bridge,
+    // over Mercer Island and the East Channel.
+    { length: 130, curve: -1, water: 'both' },
+    { length: 50, curve: -1 },
+    { length: 100, curve: -1, water: 'both' },
     // 0.43–0.64 · Bellevue: glass towers.
     { length: 120, curve: 3, hill: 8, ground: 'city' },
     { length: 140, curve: -2, ground: 'city' },
@@ -97,8 +100,9 @@ export const seattle: StageDef = {
     { sprite: 'barrier', side: 'both', every: 2, offset: [1.25, 1.25], where: 'city', to: 0.2 },
     { sprite: 'lamp', side: 'both', every: 7, offset: [1.18, 1.18], where: 'city' },
     { sprite: 'fir', side: 'both', every: 9, offset: [1.4, 2], where: 'city', from: 0.43, chance: 0.6 },
-    // The floating bridge: railings and lamps over the water.
-    { sprite: 'railing', side: 'both', every: 2, offset: [1.28, 1.28], where: 'water' },
+    // The floating bridge: low pontoon edges, lamps, and the parallel deck alongside.
+    { sprite: 'barrier', side: 'both', every: 2, offset: [1.25, 1.25], where: 'water' },
+    { sprite: 'pontoon_deck', side: 'left', every: 2, offset: [3.2, 3.2], where: 'water' },
     { sprite: 'lamp', side: 'both', every: 10, offset: [1.18, 1.18], where: 'water' },
     { sprite: 'sailboat', side: 'both', every: 30, offset: [5, 10], chance: 0.4, where: 'water' },
     // Toward Redmond: dense firs.
@@ -110,7 +114,11 @@ export const seattle: StageDef = {
   ],
   landmarks: [
     { sprite: 'billboard_seattle', at: 0.06, offset: 1.8 },
-    { sprite: 'sign_bellevue', at: 0.16, offset: 1.4 },
+    { sprite: 'i90_sign', at: 0.14, offset: 1.4 },
+    // The tunnel portal opens straight onto the bridge.
+    { sprite: 'tunnel_portal', at: 0.205, offset: 0 },
+    { sprite: 'sign_mercer', at: 0.29, offset: 1.4 },
+    { sprite: 'sign_bellevue', at: 0.4, offset: 1.4 },
     { sprite: 'billboard_title', at: 0.52, offset: -1.7 },
     { sprite: 'sign_redmond', at: 0.68, offset: 1.4 },
     { sprite: 'sign_redmond', at: 0.84, offset: -1.4 },

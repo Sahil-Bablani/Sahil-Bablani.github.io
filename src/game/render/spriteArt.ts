@@ -6,7 +6,7 @@ import { createRng, randRange } from '../rng';
 import { PLAYER_SPRITE_H, PLAYER_SPRITE_W, SPRITE_META, type SpriteId } from '../spriteMeta';
 import { ctx2d, disc, hline, makeCanvas, mix, pixelText, rect, type Ctx2D } from './canvas';
 import {
-  barrier, campusHall, capitol, colonialHouse, diner, duneGrass, FIR_COLORS, flagpole, grainSilo, highwaySign,
+  barrier, campusHall, colonialHouse, idahoCapitol, interstateSign, pontoonDeck, sbuHospital, tunnelPortal, diner, duneGrass, FIR_COLORS, flagpole, grainSilo, highwaySign,
   letterSign, lighthouse, monumentSign, picketFence, PINE_TO_COLORS, redBarn, roundTree, sagebrush, studioBuilding,
   techCampus, utilityPole, waterTower,
 } from './chapterArt';
@@ -734,7 +734,12 @@ function drawers(opts: ArtOptions): Record<SpriteId, Draw> {
     shop_bo_a: (ctx, w, h) => shop(ctx, w, h, 89, '#7a4a32', '#e8c08a', '#2a6a4a', '#ffd24f', 'GROCER', ['#ffe2a8', '#fff0cc', '#c9ecff']),
     shop_bo_b: (ctx, w, h) => shop(ctx, w, h, 97, '#5a3a2a', '#f0d0a0', '#a8282a', '#ff8a4f', 'THEATRE', ['#ffe2a8', '#ffd08a', '#c9ecff']),
     sign_capitol: (ctx, w, h) => streetSign(ctx, w, h, 'CAPITOL BLVD'),
-    capitol,
+    capitol: idahoCapitol,
+    sbu_hospital: sbuHospital,
+    tunnel_portal: tunnelPortal,
+    pontoon_deck: pontoonDeck,
+    i90_sign: (ctx, w, h) => interstateSign(ctx, w, h, '90', ['EAST', 'BELLEVUE']),
+    sign_mercer: (ctx, w, h) => highwaySign(ctx, w, h, ['MERCER', 'ISLAND'], 'up'),
     water_tower: waterTower,
     silo: grainSilo,
     sign_micron: (ctx, w, h) => highwaySign(ctx, w, h, ['MICRON HQ', 'TURN LEFT'], 'left'),

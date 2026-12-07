@@ -97,6 +97,8 @@ export const longIsland: StageDef = {
     { sprite: 'diner', at: 0.2, offset: -1.7 },
     { sprite: 'flagpole', at: 0.206, offset: -1.28 },
     { sprite: 'sign_stony_brook', at: 0.31, offset: -1.5 },
+    // The hilltop hospital towers over campus as you pass.
+    { sprite: 'sbu_hospital', at: 0.38, offset: -5 },
     { sprite: 'flagpole', at: 0.4, offset: -1.3 },
     { sprite: 'campus_hall', at: 0.43, offset: 1.9 },
     { sprite: 'barn', at: 0.6, offset: 2.6 },

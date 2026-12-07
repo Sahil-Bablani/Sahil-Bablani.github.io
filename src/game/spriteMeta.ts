@@ -74,6 +74,11 @@ export type SpriteId =
   | 'shop_bo_b'
   | 'sign_capitol'
   | 'capitol'
+  | 'sbu_hospital'
+  | 'tunnel_portal'
+  | 'pontoon_deck'
+  | 'i90_sign'
+  | 'sign_mercer'
   | 'water_tower'
   | 'silo'
   | 'sign_micron'
@@ -162,7 +167,12 @@ export const SPRITE_META: Record<SpriteId, SpriteMeta> = {
   shop_bo_a: { w: 96, h: 100, scale: 3.4, collide: true },
   shop_bo_b: { w: 104, h: 112, scale: 3.4, collide: true },
   sign_capitol: { w: 84, h: 92, scale: 2.4, collide: true },
-  capitol: { w: 300, h: 180, scale: 4, collide: true },
+  capitol: { w: 340, h: 200, scale: 8, collide: false },
+  sbu_hospital: { w: 320, h: 220, scale: 6, collide: false },
+  tunnel_portal: { w: 440, h: 150, scale: 3.4, collide: false },
+  pontoon_deck: { w: 160, h: 24, scale: 4, collide: false },
+  i90_sign: { w: 160, h: 84, scale: 2.6, collide: true },
+  sign_mercer: { w: 128, h: 84, scale: 2.6, collide: true },
   water_tower: { w: 60, h: 140, scale: 3.2, collide: true },
   silo: { w: 80, h: 130, scale: 3.4, collide: true },
   sign_micron: { w: 128, h: 84, scale: 2.6, collide: true },

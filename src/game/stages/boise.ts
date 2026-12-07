@@ -70,7 +70,7 @@ export const boise: StageDef = {
       to: 0.3,
       height: 34,
       parallax: 0.2,
-      tower: 'dome',
+      tower: 'none',
       towerAt: 0.5,
       neonChance: 0,
     },
@@ -109,7 +109,7 @@ export const boise: StageDef = {
     { sprite: 'sign_capitol', at: 0.26, offset: -1.22 },
     { sprite: 'sign_micron', at: 0.29, offset: -1.35 },
     // The capitol, straight ahead at the top of the boulevard where the road turns left.
-    { sprite: 'capitol', at: 0.345, offset: 2.4 },
+    { sprite: 'capitol', at: 0.37, offset: 1.6 },
     { sprite: 'water_tower', at: 0.6, offset: -2.8 },
     { sprite: 'barn', at: 0.7, offset: 3 },
     { sprite: 'sign_micron', at: 0.82, offset: 1.35 },

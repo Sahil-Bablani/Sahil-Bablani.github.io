@@ -13,9 +13,9 @@ menu can jump to any chapter.
 | --- | --- | --- | --- | --- |
 | 1 | Vancouver, BC | BC Children's Hospital → bridge and downtown reveal → **Home · Robson Street** → Stanley Park and the Brockton Point totem poles → waterfront | cool blue-purple dusk, petals | *Harbour Lights* (A-minor synthwave) |
 | 2 | Toronto, ON | lakeshore with the tower on the skyline → downtown condos and streetcars → lakeshore | dark teal and gold winter night, snow | *Lakeshore After Midnight* (slow half-time, F minor) |
-| 3 | Suffolk County & Stony Brook, NY | suburbs → past the Stony Brook campus → farmland → dunes → Montauk Point lighthouse | warm golden-hour Americana, leaves | *Out East* (warm G major) |
-| 4 | Boise, ID | downtown → up Capitol Blvd toward the dome → the left turn → high desert → Micron headquarters | wide-open sunny afternoon, dust | *Capitol Blvd* (driving D major) |
-| 5 | Seattle / Bellevue / Redmond | wet freeway with the needle on the skyline → floating bridge → Bellevue towers → firs → Studio B | rainy Pacific Northwest night | *Studio B* (reflective electronica, C major) |
+| 3 | Suffolk County & Stony Brook, NY | suburbs → past the Stony Brook campus and its hilltop hospital → farmland → dunes → Montauk Point lighthouse | warm golden-hour Americana, leaves | *Out East* (warm G major) |
+| 4 | Boise, ID | downtown → up Capitol Blvd with the Idaho State Capitol dead ahead → the left turn → high desert → Micron headquarters | wide-open sunny afternoon, dust | *Capitol Blvd* (driving D major) |
+| 5 | Seattle / Bellevue / Redmond | wet freeway with the needle on the skyline → tunnel portal onto the I-90 floating bridge, over Mercer Island → Bellevue towers → firs → Studio B | rainy Pacific Northwest night | *Studio B* (reflective electronica, C major) |
 
 Landmarks are original, stylized pixel art. There are no real logos or
 trademarks.
@@ -159,8 +159,11 @@ deploys `dist/`. It only runs **manually** (`workflow_dispatch`). To use it:
   respectful nod to Brockton Point. They do not reproduce any specific pole
   or its designs.
 - Other chapter landmarks are also generic impressions: the lakeshore tower,
-  Stony Brook campus, Montauk lighthouse, Boise capitol dome, the Micron campus,
-  and the Studio B building. They carry text labels only, never logos. Toronto's
+  Stony Brook campus and hospital towers, Montauk lighthouse, the Idaho State
+  Capitol, the I-90 tunnel portal and floating bridge, the Micron campus, and
+  the Studio B building. They are original pixel-art interpretations of each
+  silhouette, drawn from public reference descriptions, not copied images. The
+  tunnel's relief panels use generic geometric patterns. They carry text labels and public highway markers only, never logos. Toronto's
   palette is a dark teal-and-gold *mood* and uses no logos or other marks.
 - Audio is synthesized at runtime with the Web Audio API. The five chapter
   soundtracks are original chord progressions and patterns written for this

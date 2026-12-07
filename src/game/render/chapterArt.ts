@@ -285,55 +285,6 @@ export function letterSign(ctx: Ctx2D, w: number, h: number, word: string, color
   return em;
 }
 
-/** Sandstone capitol with a colonnade, drum and dome. */
-export function capitol(ctx: Ctx2D, w: number, h: number): Emitter[] {
-  const cx = Math.floor(w / 2);
-  const stone = '#e8dcc0';
-  const shade = '#b8a888';
-  const baseTop = h - 62;
-  // Wings.
-  rect(ctx, 0, baseTop + 10, w, h - baseTop - 10, stone);
-  rect(ctx, 0, baseTop + 10, w, 2, '#fff6e0');
-  for (let x = 6; x < w - 6; x += 9) {
-    if (Math.abs(x - cx) < 40) continue;
-    rect(ctx, x, baseTop + 18, 5, 10, '#ffd48a');
-    rect(ctx, x, baseTop + 34, 5, 10, '#ffd48a');
-  }
-  // Portico.
-  for (let y = baseTop - 8; y < baseTop + 10; y++) {
-    const half = Math.round(((y - (baseTop - 8)) / 18) * 42);
-    hline(ctx, cx - half, cx + half, y, y === baseTop + 9 ? '#fff6e0' : stone);
-  }
-  rect(ctx, cx - 40, baseTop + 10, 80, h - baseTop - 10, mix(stone, '#000000', 0.18));
-  for (let x = cx - 38; x < cx + 38; x += 9) {
-    rect(ctx, x, baseTop + 12, 5, h - baseTop - 18, '#fff6e0');
-    rect(ctx, x + 4, baseTop + 12, 1, h - baseTop - 18, shade);
-  }
-  rect(ctx, cx - 44, h - 6, 88, 6, shade);
-  // Drum, dome and lantern.
-  const drumTop = baseTop - 40;
-  rect(ctx, cx - 26, drumTop, 52, 32, stone);
-  for (let x = cx - 24; x < cx + 24; x += 6) {
-    rect(ctx, x, drumTop + 4, 2, 26, '#fff6e0');
-    rect(ctx, x + 3, drumTop + 8, 2, 14, '#ffd48a');
-  }
-  rect(ctx, cx - 28, drumTop - 2, 56, 3, '#fff6e0');
-  for (let r = 0; r < 26; r++) {
-    const half = Math.round(Math.sqrt(1 - (r / 26) ** 2) * 26);
-    hline(ctx, cx - half, cx + half, drumTop - 3 - r, r % 4 === 0 ? shade : stone);
-    hline(ctx, cx + Math.round(half * 0.45), cx + half, drumTop - 3 - r, shade);
-  }
-  rect(ctx, cx - 5, drumTop - 40, 10, 12, stone);
-  for (let x = cx - 4; x < cx + 4; x += 3) rect(ctx, x, drumTop - 38, 2, 8, '#ffd48a');
-  rect(ctx, cx - 1, drumTop - 50, 2, 10, shade);
-  disc(ctx, cx, drumTop - 51, 2, '#e0c060');
-  return [
-    { x: cx, y: drumTop - 34, r: 14, color: '#ffd48a' },
-    { x: cx, y: drumTop + 15, r: 32, color: '#ffd48a' },
-    { x: cx, y: h - 20, r: 40, color: '#ffc870' },
-  ];
-}
-
 export function waterTower(ctx: Ctx2D, w: number, h: number): void {
   const cx = Math.floor(w / 2);
   const tankBottom = 46;
@@ -466,3 +417,262 @@ export function barrier(ctx: Ctx2D, w: number, h: number): void {
 /** Tall tapered evergreen (Douglas fir style) for the Pacific Northwest and Ontario. */
 export const FIR_COLORS = { base: '#1e3a32', dark: '#11251f', light: '#2f5a48', rim: '#6aa8a0' };
 export const PINE_TO_COLORS = { base: '#16302e', dark: '#0c1e1e', light: '#244a46', rim: '#3fd0b0' };
+
+/** 4x4 rounded "oval" window. */
+function oval(ctx: Ctx2D, x: number, y: number, color: string): void {
+  rect(ctx, x + 1, y, 2, 1, color);
+  rect(ctx, x, y + 1, 4, 2, color);
+  rect(ctx, x + 1, y + 3, 2, 1, color);
+}
+
+/**
+ * Stony Brook's hilltop hospital and Health Sciences Center, as seen from the road:
+ * a stepped podium in the hillside, two round-cornered concrete towers with oval
+ * windows (some grouped into a cross), two faceted dark-glass patient towers, and
+ * skybridges between them. A stylized impression, with no signage or logos.
+ */
+export function sbuHospital(ctx: Ctx2D, w: number, h: number): Emitter[] {
+  const rng = createRng(137);
+  const concrete = '#d8cab0';
+  const shade = '#a8987c';
+  const dark = '#5a4e42';
+  const rim = '#fff0c8';
+  const lit = '#ffd890';
+  const em: Emitter[] = [];
+  const podTop = h - 74;
+
+  const concreteTower = (x0: number, x1: number, top: number) => {
+    const tw = x1 - x0;
+    rect(ctx, x0, top + 3, tw, podTop - top, concrete);
+    rect(ctx, x0 + 3, top, tw - 6, 3, concrete);
+    rect(ctx, x0 + 1, top + 1, tw - 2, 2, concrete);
+    rect(ctx, x0 + 3, top, tw - 6, 1, rim);
+    rect(ctx, x1 - Math.round(tw * 0.32), top + 2, Math.round(tw * 0.32), podTop - top - 2, shade);
+    // Rooftop plant.
+    rect(ctx, x0 + 8, top - 6, tw - 16, 6, shade);
+    rect(ctx, x0 + 8, top - 6, tw - 16, 1, rim);
+    // Oval windows, with a lit cross near the top.
+    const cols = Math.floor((tw - 6) / 8);
+    const left = x0 + Math.round((tw - cols * 8) / 2) + 2;
+    const mid = Math.floor(cols / 2);
+    for (let r = 0, y = top + 10; y < podTop - 8; r++, y += 9) {
+      for (let c = 0; c < cols; c++) {
+        const cross = (c === mid && r >= 1 && r <= 3) || (r === 2 && Math.abs(c - mid) === 1);
+        const color = cross ? lit : rng() < 0.18 ? '#f4c27a' : dark;
+        oval(ctx, left + c * 8, y, color);
+      }
+    }
+    em.push({ x: left + mid * 8 + 2, y: top + 30, r: 12, color: lit });
+    em.push({ x: (x0 + x1) / 2, y: top - 7, r: 4, color: '#ff4040' });
+  };
+
+  const hexTower = (x0: number, x1: number, top: number) => {
+    const tw = x1 - x0;
+    const facet = Math.round(tw * 0.22);
+    rect(ctx, x0, top + 4, facet, podTop - top - 4, '#5a6a7c');
+    rect(ctx, x0 + facet, top, tw - facet * 2, podTop - top, '#2c3644');
+    rect(ctx, x1 - facet, top + 4, facet, podTop - top - 4, '#1c242e');
+    rect(ctx, x0 + facet, top, tw - facet * 2, 2, rim);
+    rect(ctx, x0, top + 4, facet, 1, '#c8b8a0');
+    // Concrete crown and floor bands.
+    rect(ctx, x0 + 2, top - 6, tw - 4, 6, concrete);
+    rect(ctx, x1 - facet, top - 6, facet - 2, 6, shade);
+    for (let y = top + 6; y < podTop - 2; y += 6) {
+      rect(ctx, x0, y, tw, 1, '#7a8494');
+      for (let x = x0 + 2; x < x1 - 2; x += 4) if (rng() < 0.22) rect(ctx, x, y + 2, 2, 2, rng() < 0.7 ? lit : '#c9ecff');
+    }
+    em.push({ x: (x0 + x1) / 2, y: top - 6, r: 4, color: '#ff4040' });
+  };
+
+  // The hillside.
+  for (let x = 0; x < w; x++) {
+    const top = h - 20 - Math.round(Math.sin((x / w) * Math.PI) * 12);
+    rect(ctx, x, top, 1, h - top, x % 5 === 0 ? '#4e5e24' : '#5a6a2a');
+  }
+  // Stepped podium: two broad tiers with window bands.
+  for (const [x0, x1, y0] of [[6, w - 6, podTop + 24], [26, w - 34, podTop]] as const) {
+    rect(ctx, x0, y0, x1 - x0, h - 18 - y0, concrete);
+    rect(ctx, x0, y0, x1 - x0, 1, rim);
+    rect(ctx, x1 - 20, y0, 20, h - 18 - y0, shade);
+    for (let y = y0 + 4; y < h - 22; y += 7) {
+      rect(ctx, x0 + 2, y, x1 - x0 - 4, 3, '#4a4038');
+      for (let x = x0 + 4; x < x1 - 4; x += 5) if (rng() < 0.35) rect(ctx, x, y, 3, 3, lit);
+    }
+  }
+  // Towers, back to front: the tall academic towers and the faceted patient towers.
+  concreteTower(40, 98, 46);
+  concreteTower(112, 182, 20);
+  hexTower(198, 244, 62);
+  hexTower(254, 302, 54);
+  // Skybridges.
+  for (const [x0, x1, y] of [[98, 112, 74], [98, 112, 112], [182, 198, 96], [244, 254, 84], [244, 254, 120]] as const) {
+    rect(ctx, x0, y, x1 - x0, 6, concrete);
+    rect(ctx, x0, y + 2, x1 - x0, 2, lit);
+  }
+  em.push({ x: w / 2, y: podTop + 20, r: 60, color: '#ffcf7a' });
+  return em;
+}
+
+/**
+ * Idaho State Capitol, as it closes the view up Capitol Blvd: wide sandstone wings
+ * with end pavilions, a columned central portico, a two-tier columned drum, a tall
+ * dome, and a lantern topped with an eagle.
+ */
+export function idahoCapitol(ctx: Ctx2D, w: number, h: number): Emitter[] {
+  const cx = Math.floor(w / 2);
+  const stone = '#ece2ca';
+  const shade = '#c2b496';
+  const deep = '#9c8e72';
+  const trim = '#fffaec';
+  const glow = '#ffd48a';
+  const columns = (x0: number, x1: number, y0: number, y1: number, step: number, cw: number) => {
+    rect(ctx, x0, y0, x1 - x0, y1 - y0, deep);
+    for (let x = x0 + 1; x + cw <= x1; x += step) {
+      rect(ctx, x, y0, cw, y1 - y0, trim);
+      rect(ctx, x + cw - 1, y0, 1, y1 - y0, shade);
+    }
+  };
+  const ground = h - 8;
+  // Lawn and steps.
+  rect(ctx, 0, ground, w, 8, '#6a8a3a');
+  for (let k = 0; k < 6; k++) rect(ctx, cx - 40 - k * 3, ground - 6 + k, 80 + k * 6, 1, k % 2 ? shade : trim);
+  // Wings with end pavilions.
+  const wingTop = ground - 52;
+  rect(ctx, 6, wingTop, w - 12, ground - wingTop, stone);
+  rect(ctx, 6, wingTop, w - 12, 3, trim);
+  rect(ctx, 6, wingTop + 3, w - 12, 2, shade);
+  for (let x = 12; x < w - 12; x += 10) {
+    if (Math.abs(x - cx) < 52) continue;
+    rect(ctx, x, wingTop + 10, 5, 12, glow);
+    rect(ctx, x, wingTop + 28, 5, 12, '#f0c070');
+    rect(ctx, x + 7, wingTop + 8, 1, ground - wingTop - 10, shade);
+  }
+  for (const px of [6, w - 50]) {
+    rect(ctx, px, wingTop - 6, 44, ground - wingTop + 6, stone);
+    rect(ctx, px, wingTop - 6, 44, 2, trim);
+    columns(px + 6, px + 38, wingTop + 2, ground - 4, 8, 4);
+  }
+  // Central block and portico with pediment.
+  const blockTop = wingTop - 16;
+  rect(ctx, cx - 56, blockTop, 112, ground - blockTop, stone);
+  rect(ctx, cx - 56, blockTop, 112, 2, trim);
+  const porticoTop = blockTop + 14;
+  for (let y = blockTop - 6; y < porticoTop; y++) {
+    const half = Math.round(((y - (blockTop - 6)) / (porticoTop - blockTop + 6)) * 46);
+    hline(ctx, cx - half, cx + half, y, y === porticoTop - 1 ? trim : stone);
+  }
+  rect(ctx, cx - 46, porticoTop, 92, 4, trim);
+  columns(cx - 44, cx + 44, porticoTop + 4, ground - 6, 11, 6);
+  // Two-tier drum.
+  const drumTop = blockTop - 46;
+  rect(ctx, cx - 36, drumTop + 22, 72, 26, stone);
+  rect(ctx, cx - 38, drumTop + 20, 76, 3, trim);
+  columns(cx - 34, cx + 34, drumTop + 24, drumTop + 46, 6, 3);
+  rect(ctx, cx - 30, drumTop, 60, 20, stone);
+  rect(ctx, cx - 32, drumTop - 2, 64, 3, trim);
+  for (let x = cx - 26; x < cx + 26; x += 8) rect(ctx, x, drumTop + 6, 4, 9, glow);
+  rect(ctx, cx + 14, drumTop, 16, 20, shade);
+  // Tall dome with ribs.
+  const R = 30;
+  const H = 40;
+  for (let r = 0; r < H; r++) {
+    const half = Math.round(Math.sqrt(1 - (r / H) ** 2) * R);
+    const y = drumTop - 3 - r;
+    hline(ctx, cx - half, cx + half, y, stone);
+    hline(ctx, cx + Math.round(half * 0.4), cx + half, y, shade);
+    for (let k = -2; k <= 2; k++) rect(ctx, cx + Math.round((half * k) / 3), y, 1, 1, k > 0 ? deep : shade);
+  }
+  // Lantern and eagle.
+  const lanternTop = drumTop - 3 - H - 14;
+  rect(ctx, cx - 7, lanternTop, 14, 15, stone);
+  for (let x = cx - 6; x < cx + 6; x += 3) rect(ctx, x, lanternTop + 3, 2, 10, glow);
+  for (let r = 0; r < 6; r++) hline(ctx, cx - 6 + r, cx + 6 - r, lanternTop - 1 - r, r === 0 ? trim : stone);
+  rect(ctx, cx - 1, lanternTop - 10, 2, 4, deep);
+  rect(ctx, cx - 4, lanternTop - 12, 8, 2, '#6a5a3a');
+  rect(ctx, cx - 1, lanternTop - 14, 2, 2, '#6a5a3a');
+  return [
+    { x: cx, y: lanternTop + 7, r: 12, color: glow },
+    { x: cx, y: drumTop + 10, r: 34, color: glow },
+    { x: cx, y: ground - 20, r: 48, color: '#ffc870' },
+  ];
+}
+
+/** Tunnel portal under a planted lid, opening straight onto the floating bridge (stylized relief panels, generic motifs). */
+export function tunnelPortal(ctx: Ctx2D, w: number, h: number): Emitter[] {
+  const wall = '#5e646e';
+  const light = '#8a909c';
+  const em: Emitter[] = [];
+  const side = 70;
+  const cx = w / 2;
+  const span = cx - side;
+  for (let x = 0; x < w; x++) {
+    const t = (x - cx) / span;
+    const archTop = Math.abs(t) >= 1 ? h : Math.round(96 - Math.sqrt(1 - t * t) * 40);
+    rect(ctx, x, 30, 1, archTop - 30, wall);
+    if (Math.abs(t) < 1) {
+      rect(ctx, x, archTop - 4, 1, 4, light);
+      if (x % 26 === 0) {
+        rect(ctx, x - 2, archTop - 1, 5, 2, '#ffd27a');
+        em.push({ x, y: archTop + 1, r: 10, color: '#ffbf5a' });
+      }
+    }
+  }
+  // Parapet and planted lid.
+  rect(ctx, 0, 28, w, 4, light);
+  for (let x = 0; x < w; x += 6) {
+    const top = 12 + Math.round(Math.sin(x * 0.37) * 4 + Math.sin(x * 0.11) * 4);
+    rect(ctx, x, top, 6, 28 - top, x % 12 ? '#1e3a32' : '#2f5a48');
+  }
+  // Relief panels on the abutments.
+  for (const px of [10, w - side + 10]) {
+    rect(ctx, px, 44, side - 20, h - 56, '#6a707a');
+    rect(ctx, px, 44, side - 20, 1, light);
+    for (let k = 0; k < 4; k++) {
+      const y = 52 + k * 22;
+      for (let r = 0; r < 6; r++) hline(ctx, px + 10 + r * 2, px + side - 30 - r * 2, y + r, r % 2 ? '#4e545e' : light);
+      disc(ctx, px + (side - 20) / 2, y + 14, 3, '#7a808c');
+    }
+  }
+  // Name plate.
+  const label = pixelText('MT BAKER TUNNEL', 8, '#e8ecf4');
+  rect(ctx, cx - label.width / 2 - 6, 34, label.width + 12, 14, '#2a2e36');
+  blit(ctx, label, cx, 37);
+  return em;
+}
+
+/** The parallel floating-bridge deck seen across the water: low concrete pontoons with lamps. */
+export function pontoonDeck(ctx: Ctx2D, w: number, h: number): Emitter[] {
+  const em: Emitter[] = [];
+  rect(ctx, 0, h - 12, w, 8, '#6a707a');
+  rect(ctx, 0, h - 12, w, 1, '#a8b0bc');
+  rect(ctx, 0, h - 4, w, 4, '#2a3038');
+  for (let x = 6; x < w; x += 40) {
+    rect(ctx, x, 2, 2, h - 14, '#8a909c');
+    rect(ctx, x - 2, 2, 6, 2, '#ffd27a');
+    em.push({ x: x + 1, y: 3, r: 8, color: '#ffbf5a' });
+  }
+  for (let x = 14; x < w; x += 23) rect(ctx, x, h - 15, 3, 2, x % 2 ? '#ff4a4a' : '#fff4d8');
+  return em;
+}
+
+/** Green guide sign with an Interstate shield (public highway marker) and two lines. */
+export function interstateSign(ctx: Ctx2D, w: number, h: number, route: string, lines: [string, string]): Emitter[] {
+  rect(ctx, 16, 50, 4, h - 50, '#7a7a86');
+  rect(ctx, w - 20, 50, 4, h - 50, '#7a7a86');
+  rect(ctx, 0, 0, w, 54, '#ffffff');
+  rect(ctx, 2, 2, w - 4, 50, '#1f6b46');
+  // Shield.
+  const sx = 8;
+  const sw = 38;
+  for (let y = 0; y < 42; y++) {
+    const inset = y < 30 ? 0 : Math.round(((y - 30) / 12) ** 1.4 * 16);
+    const dip = y < 3 ? Math.round(Math.sin(Math.PI * 0.5) * 2) : 0;
+    hline(ctx, sx + inset, sx + sw - inset, 6 + y, '#ffffff');
+    if (y > 1 && y < 40) hline(ctx, sx + inset + 2, sx + sw - inset - 2, 6 + y, y < 12 ? '#c8283a' : '#1e4aa8');
+    if (dip && y === 0) hline(ctx, sx + 14, sx + 24, 6, '#1f6b46');
+  }
+  blit(ctx, pixelText(route, 16, '#ffffff'), sx + sw / 2, 20);
+  blit(ctx, pixelText(lines[0], 14, '#ffffff'), (sx + sw + w) / 2, 8);
+  blit(ctx, pixelText(lines[1], 10, '#e6f4ea'), (sx + sw + w) / 2, 30);
+  return [];
+}

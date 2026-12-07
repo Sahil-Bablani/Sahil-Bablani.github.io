@@ -13,7 +13,7 @@ menu can jump to any chapter.
 | --- | --- | --- | --- | --- |
 | 1 | Vancouver, BC | BC Children's Hospital → bridge and downtown reveal → **Home · Robson Street** → Stanley Park and the Brockton Point totem poles → waterfront | cool blue-purple dusk, petals | *Harbour Lights* (A-minor synthwave) |
 | 2 | Toronto, ON | lakeshore with the tower on the skyline → downtown condos and streetcars → lakeshore | dark teal and gold winter night, snow | *Lakeshore After Midnight* (slow half-time, F minor) |
-| 3 | Suffolk County & Stony Brook, NY | suburbs → past the Stony Brook campus and its hilltop hospital → farmland → dunes → Montauk Point lighthouse | warm golden-hour Americana, leaves | *Out East* (warm G major) |
+| 3 | Suffolk County & Stony Brook, NY | suburbs → past the Stony Brook campus (ACCESS DENIED, GPS recalculating) and its hilltop hospital → farmland → dunes → Montauk Point lighthouse | warm golden-hour Americana, leaves | *Out East* (warm G major) |
 | 4 | Boise, ID | downtown → up Capitol Blvd with the Idaho State Capitol dead ahead → the left turn → high desert → Micron headquarters | wide-open sunny afternoon, dust | *Capitol Blvd* (driving D major) |
 | 5 | Seattle / Bellevue / Redmond | wet freeway with the needle on the skyline → tunnel portal onto the I-90 floating bridge, over Mercer Island → Bellevue towers → firs → Studio B | rainy Pacific Northwest night | *Studio B* (reflective electronica, C major) |
 
@@ -53,19 +53,24 @@ The pause menu also has *Skip to next checkpoint*, *Restart*, chapter select
 **All text and links live in [`src/content/content.ts`](src/content/content.ts).**
 Nothing biographical is hard-coded anywhere else.
 
-- Values written as `TODO('...')` are placeholders. They render with a dashed
-  **TODO** badge so they're easy to spot. Replace them with real text.
-- Links with `href: null` render as disabled *(coming soon)* labels instead of
-  dead buttons. Set a URL to enable one.
+- Optional fields (experience `dates`/`summary`/`highlights`, education
+  `location`/`dates`, `portfolio.resume`, …) can be left out. The UI renders
+  nothing for them: no empty labels, dashes or "coming soon" text.
+- Links with `href: null` are hidden entirely, so there are never dead buttons.
+- `TODO('...')` marks unfinished text while editing. It shows a dashed **TODO**
+  badge, and `src/content/content.test.ts` fails if any TODO (or empty string) is
+  left in the content.
 - `ownerName`, `title`, `tagline`, and `ending` set the title-screen and end copy.
-- `chapters` holds the six life chapters: location, title, mood, the story-card
+- `chapters` holds the life chapters: location, title, mood, the story-card
   text for each in-game checkpoint (`milestones`), and the end-of-chapter card.
   The milestone keys must match the `id`s in the stage definition (a unit test
-  checks this).
+  checks this). An optional `detour` adds a HUD beat by chapter progress (the
+  Long Island chapter uses it for the Stony Brook *ACCESS DENIED → RECALCULATING
+  ROUTE* moment).
 - `portfolio` (`about`, `experience`, `projects`, `education`, `resume`,
   `github`, `linkedin`, `contact`) feeds the portfolio page.
-- The résumé link expects a PDF. Put it in `public/` (for example
-  `public/resume.pdf`) and set `href: '/resume.pdf'`.
+- The résumé link is hidden until you add one: put a PDF in `public/` (for
+  example `public/resume.pdf`) and set `resume: { label: 'Résumé', href: '/resume.pdf' }`.
 
 ### Adding or tuning a stage
 
@@ -89,7 +94,7 @@ Useful section and scenery options:
 
 ```
 src/
-  content/content.ts      all copy, links and placeholders
+  content/content.ts      all copy and links
   game/
     Game.ts               orchestrator: rAF loop, fixed-step sim, state, UI bridge
     gameState.ts          pure state machine (title / playing / paused / story / complete)

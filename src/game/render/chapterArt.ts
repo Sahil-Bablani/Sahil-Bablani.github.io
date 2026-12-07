@@ -676,3 +676,29 @@ export function interstateSign(ctx: Ctx2D, w: number, h: number, route: string, 
   blit(ctx, pixelText(lines[1], 10, '#e6f4ea'), (sx + sw + w) / 2, 30);
   return [];
 }
+
+/** A red roadside gate sign: "ACCESS DENIED" over a striped barrier arm, with warning lamps. */
+export function accessDenied(ctx: Ctx2D, w: number, h: number): Emitter[] {
+  for (const px of [10, w - 16]) {
+    rect(ctx, px, 30, 6, h - 30, '#3a3a44');
+    rect(ctx, px, 30, 2, h - 30, '#6a6a78');
+  }
+  rect(ctx, 0, 0, w, 40, '#ffffff');
+  rect(ctx, 2, 2, w - 4, 36, '#c81e2a');
+  rect(ctx, 2, 2, w - 4, 2, '#ff6a6a');
+  blit(ctx, pixelText('ACCESS DENIED', 14, '#ffffff'), w / 2, 12);
+  // Barrier arm.
+  const armY = h - 26;
+  for (let x = 4; x < w - 4; x += 12) rect(ctx, x, armY, 12, 6, (x / 12) % 2 < 1 ? '#ffffff' : '#d42a2a');
+  rect(ctx, 4, armY + 6, w - 8, 1, '#5a1a1a');
+  // Warning lamps.
+  for (const lx of [4, w - 10]) {
+    rect(ctx, lx, 42, 6, 6, '#ff3030');
+    rect(ctx, lx + 1, 43, 2, 2, '#ffd0d0');
+  }
+  return [
+    { x: 7, y: 45, r: 10, color: '#ff3030' },
+    { x: w - 7, y: 45, r: 10, color: '#ff3030' },
+    { x: w / 2, y: 20, r: 34, color: '#ff4a4a' },
+  ];
+}

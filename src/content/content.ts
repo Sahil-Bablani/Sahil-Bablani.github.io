@@ -3,13 +3,12 @@
  *
  * Everything a visitor reads (in-game story cards and the HTML portfolio) lives here.
  *
- * Placeholder conventions:
- *  - Text created with `TODO('...')` is a placeholder. It renders with a visible dashed
- *    "placeholder" style so it can never be mistaken for real content.
- *  - Links with `href: null` are placeholders. They render as disabled, clearly labelled
- *    items instead of dead buttons.
- *
- * Replace placeholders with real content and the UI picks it up automatically.
+ * Conventions:
+ *  - Optional fields (dates, summary, highlights, résumé…) can simply be left out; the UI
+ *    renders nothing for them (no empty labels or dashes).
+ *  - Links with `href: null` are hidden entirely, so there are never dead buttons.
+ *  - `TODO('...')` marks unfinished text while editing. It renders with a visible dashed
+ *    style, and a test fails if any TODO is left in this file.
  */
 
 export const PLACEHOLDER_PREFIX = 'TODO:';
@@ -52,16 +51,21 @@ export interface Chapter {
   /** Story cards keyed by milestone id (see the stage data in src/game/stages). */
   milestones: Record<string, StoryCard>;
   completion: StoryCard;
+  /**
+   * Optional in-game HUD beat, by chapter progress (0–1): `alert` flashes from `from`,
+   * then the GPS shows `gps` from `recalc` until `to`.
+   */
+  detour?: { from: number; recalc: number; to: number; alert: string; gps: string };
 }
 
 export interface ExperienceItem {
   org: string;
   role: string;
   focus?: string;
-  location: string;
-  dates: string;
-  summary: string;
-  highlights: string[];
+  location?: string;
+  dates?: string;
+  summary?: string;
+  highlights?: string[];
 }
 
 export interface ProjectItem {
@@ -73,9 +77,9 @@ export interface ProjectItem {
 
 export interface EducationItem {
   school: string;
-  location: string;
+  location?: string;
   detail: string;
-  dates: string;
+  dates?: string;
 }
 
 export interface SiteContent {
@@ -89,7 +93,8 @@ export interface SiteContent {
     experience: ExperienceItem[];
     projects: ProjectItem[];
     education: EducationItem[];
-    resume: LinkItem;
+    /** Omit (or set href: null) to hide the résumé link. */
+    resume?: LinkItem;
     github: LinkItem;
     linkedin: LinkItem;
     contact: { blurb: string; email: LinkItem; extra: LinkItem[] };
@@ -99,7 +104,6 @@ export interface SiteContent {
 export const content: SiteContent = {
   title: 'THE ROAD SO FAR',
   tagline: 'A developer portfolio you can drive.',
-  // Derived from the GitHub account name; confirm the preferred display name.
   ownerName: 'Sahil Bablani',
   ending: 'CURRENTLY LOADING... THE ROAD CONTINUES.',
 
@@ -117,7 +121,7 @@ export const content: SiteContent = {
           title: 'Home',
           body: [
             "The road started at BC Children's Hospital, crossed the bridge into downtown, and found home here on Robson Street, with family.",
-            TODO('Optional: a sentence about family or growing up on Robson Street.'),
+            "My parents started our family's story here, in their first apartment on Robson Street.",
           ],
         },
       },
@@ -140,7 +144,10 @@ export const content: SiteContent = {
         'next-chapter': {
           kicker: 'CHECKPOINT 02 · TORONTO',
           title: 'The Next Chapter',
-          body: ['Next stop: Toronto, Ontario.', TODO('What brought you to Toronto, and what this chapter meant to you.')],
+          body: [
+            'Next stop: Toronto, Ontario.',
+            'Toronto is where most of my family calls home — my grandparents and extended family. I spent my earliest years here, until I was about six, before the road turned toward Long Island.',
+          ],
         },
       },
       completion: {
@@ -160,9 +167,13 @@ export const content: SiteContent = {
         'stony-brook': {
           kicker: 'CHECKPOINT 03 · STONY BROOK',
           title: 'Stony Brook University',
-          body: ['The road runs past the Stony Brook University campus, then keeps heading east.'],
+          body: [
+            'Not every road goes where you planned. Recalculating…',
+            'I left Stony Brook, kept heading east, and later finished my B.S. in Computer Science at Western Governors University.',
+          ],
         },
       },
+      detour: { from: 0.34, recalc: 0.395, to: 0.5, alert: 'ACCESS DENIED', gps: 'RECALCULATING ROUTE' },
       completion: {
         kicker: 'CHAPTER 3 COMPLETE',
         title: 'Suffolk County, Long Island, NY · Education',
@@ -182,7 +193,7 @@ export const content: SiteContent = {
           title: 'Micron Internship',
           body: [
             'From downtown Boise up Capitol Blvd, then the left turn out to the Micron headquarters.',
-            TODO('Your role, team and what you worked on during the internship.'),
+            'Software Engineer intern, May – August 2023.',
           ],
         },
       },
@@ -205,7 +216,7 @@ export const content: SiteContent = {
           title: 'Studio B',
           body: [
             'Seattle, across the water to Bellevue, and on to Redmond: the offices at Studio B.',
-            TODO('Your role and the HPC work you do.'),
+            "Software Engineer on Azure's GPU platform team, building AI-powered tools that keep a global GPU fleet healthy."
           ],
         },
       },
@@ -221,48 +232,31 @@ export const content: SiteContent = {
 
   portfolio: {
     about: {
-      headline: TODO('One-line introduction (e.g. what you build and care about).'),
+      headline: 'Software Engineer at Microsoft — High-Performance Computing, GPU Platform',
       paragraphs: [
-        TODO('A short bio paragraph.'),
-        TODO('What you are focused on right now / what you are looking for.'),
+        "I'm endlessly curious about what happens between a prompt and a response, and I spend my time learning how LLMs are trained, served and scaled.",
+        "Right now I'm focused on large-scale distributed inference systems.",
       ],
     },
     experience: [
       {
         org: 'Microsoft',
-        role: TODO('Role title'),
-        focus: 'HPC',
+        role: 'Software Engineer',
+        focus: 'High-Performance Computing, GPU Platform',
         location: 'Seattle / Bellevue / Redmond',
-        dates: TODO('Start – End'),
-        summary: TODO('One-sentence summary of the HPC work.'),
-        highlights: [TODO('Highlight or impact'), TODO('Highlight or impact')],
+        dates: 'Jan 2024 – Present',
+        summary:
+          "On Azure's GPU platform team, I build AI-powered tools that keep a global GPU fleet healthy, automating on-call, maintenance and platform upkeep so engineers can focus on what matters.",
       },
       {
         org: 'Micron',
-        role: TODO('Internship role title'),
+        role: 'Software Engineer',
         focus: 'Internship',
         location: 'Boise, ID',
-        dates: TODO('Start – End'),
-        summary: TODO('One-sentence summary of the internship.'),
-        highlights: [TODO('Highlight or impact')],
+        dates: 'May 2023 – Aug 2023',
       },
     ],
     projects: [
-      {
-        name: TODO('Project name'),
-        description: TODO('What it does and why it matters.'),
-        tech: [],
-        links: [
-          { label: 'Source', href: null },
-          { label: 'Demo', href: null },
-        ],
-      },
-      {
-        name: TODO('Project name'),
-        description: TODO('What it does and why it matters.'),
-        tech: [],
-        links: [{ label: 'Source', href: null }],
-      },
       {
         name: 'THE ROAD SO FAR',
         description: 'This site: a retro pseudo-3D driving game built with React, TypeScript and Canvas 2D.',
@@ -272,18 +266,21 @@ export const content: SiteContent = {
     ],
     education: [
       {
-        school: TODO('School / program name'),
-        location: 'Suffolk County, Long Island, NY',
-        detail: TODO('Degree, focus, or notable coursework.'),
-        dates: TODO('Years'),
+        school: 'Western Governors University',
+        detail: 'B.S. Computer Science',
+      },
+      {
+        school: 'Stony Brook University',
+        location: 'Stony Brook, NY',
+        detail: 'Computer Science coursework',
+        dates: '2019 – 2021',
       },
     ],
-    resume: { label: 'Résumé (PDF)', href: null },
     github: { label: 'github.com/Sahil-Bablani', href: 'https://github.com/Sahil-Bablani' },
-    linkedin: { label: 'LinkedIn', href: null },
+    linkedin: { label: 'LinkedIn', href: 'https://www.linkedin.com/in/sahil-bablani/' },
     contact: {
-      blurb: TODO('A sentence inviting people to reach out (and about what).'),
-      email: { label: 'Email', href: null },
+      blurb: 'Always happy to talk about LLM inference, GPU infrastructure, or high-performance computing. Reach out anytime.',
+      email: { label: 'sahil.bablani@hotmail.com', href: 'mailto:sahil.bablani@hotmail.com' },
       extra: [],
     },
   },

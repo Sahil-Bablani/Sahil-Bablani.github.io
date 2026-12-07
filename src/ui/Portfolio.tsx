@@ -1,6 +1,9 @@
 import { useEffect, useRef, type MouseEvent } from 'react';
 import { content } from '../content/content';
-import { ContentLink, Text } from './ContentText';
+import { ContentLink, hasLink, Text } from './ContentText';
+
+/** Joins the present parts with a separator, skipping empty ones. */
+const joinMeta = (parts: Array<string | undefined>) => parts.filter((x) => x && x.trim()).join(' · ');
 
 interface Props {
   /** When provided, the portfolio is an overlay over the game with a "back to the road" button. */
@@ -75,7 +78,7 @@ export function Portfolio({ onClose, notice }: Props) {
             <ContentLink link={p.resume} className="btn btn-small" />
             <ContentLink link={p.github} className="btn btn-small" />
             <ContentLink link={p.linkedin} className="btn btn-small" />
-            <ContentLink link={p.contact.email} className="btn btn-small" />
+            <ContentLink link={p.contact.email} className="btn btn-small" label="Email" />
           </div>
           <h2>About</h2>
           {p.about.paragraphs.map((t, i) => (
@@ -92,11 +95,9 @@ export function Portfolio({ onClose, notice }: Props) {
                   {x.org}
                   {x.focus && <span className="pf-tag">{x.focus}</span>}
                 </h3>
-                <p className="pf-meta">
-                  <Text value={x.role} /> · {x.location} · <Text value={x.dates} />
-                </p>
-                <Text as="p" value={x.summary} />
-                {x.highlights.length > 0 && (
+                <p className="pf-meta">{joinMeta([x.role, x.location, x.dates])}</p>
+                {x.summary && <Text as="p" value={x.summary} />}
+                {x.highlights && x.highlights.length > 0 && (
                   <ul>
                     {x.highlights.map((h, i) => (
                       <li key={i}>
@@ -128,11 +129,13 @@ export function Portfolio({ onClose, notice }: Props) {
                     ))}
                   </p>
                 )}
-                <p className="pf-links">
-                  {x.links.map((l) => (
-                    <ContentLink key={l.label} link={l} className="btn btn-small" />
-                  ))}
-                </p>
+                {x.links.some(hasLink) && (
+                  <p className="pf-links">
+                    {x.links.map((l) => (
+                      <ContentLink key={l.label} link={l} className="btn btn-small" />
+                    ))}
+                  </p>
+                )}
               </li>
             ))}
           </ul>
@@ -146,9 +149,7 @@ export function Portfolio({ onClose, notice }: Props) {
                 <h3>
                   <Text value={x.school} />
                 </h3>
-                <p className="pf-meta">
-                  {x.location} · <Text value={x.dates} />
-                </p>
+                {joinMeta([x.location, x.dates]) && <p className="pf-meta">{joinMeta([x.location, x.dates])}</p>}
                 <Text as="p" value={x.detail} />
               </li>
             ))}
@@ -176,19 +177,21 @@ export function Portfolio({ onClose, notice }: Props) {
           <h2 id="pf-contact-h">Contact</h2>
           <Text as="p" value={p.contact.blurb} />
           <ul className="pf-contact">
-            <li>
-              Email: <ContentLink link={p.contact.email} />
-            </li>
-            <li>
-              GitHub: <ContentLink link={p.github} />
-            </li>
-            <li>
-              LinkedIn: <ContentLink link={p.linkedin} />
-            </li>
-            <li>
-              Résumé: <ContentLink link={p.resume} />
-            </li>
-            {p.contact.extra.map((l) => (
+            {(
+              [
+                ['Email', p.contact.email],
+                ['GitHub', p.github],
+                ['LinkedIn', p.linkedin],
+                ['Résumé', p.resume],
+              ] as const
+            )
+              .filter(([, l]) => hasLink(l))
+              .map(([name, l]) => (
+                <li key={name}>
+                  {name}: <ContentLink link={l} />
+                </li>
+              ))}
+            {p.contact.extra.filter(hasLink).map((l) => (
               <li key={l.label}>
                 <ContentLink link={l} />
               </li>

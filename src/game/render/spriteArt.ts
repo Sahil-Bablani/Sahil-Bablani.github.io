@@ -6,7 +6,7 @@ import { createRng, randRange } from '../rng';
 import { PLAYER_SPRITE_H, PLAYER_SPRITE_W, SPRITE_META, type SpriteId } from '../spriteMeta';
 import { ctx2d, disc, hline, makeCanvas, mix, pixelText, rect, type Ctx2D } from './canvas';
 import {
-  barrier, campusHall, colonialHouse, idahoCapitol, interstateSign, pontoonDeck, sbuHospital, tunnelPortal, diner, duneGrass, FIR_COLORS, flagpole, grainSilo, highwaySign,
+  accessDenied, barrier, campusHall, colonialHouse, idahoCapitol, interstateSign, pontoonDeck, sbuHospital, tunnelPortal, diner, duneGrass, FIR_COLORS, flagpole, grainSilo, highwaySign,
   letterSign, lighthouse, monumentSign, picketFence, PINE_TO_COLORS, redBarn, roundTree, sagebrush, studioBuilding,
   techCampus, utilityPole, waterTower,
 } from './chapterArt';
@@ -736,6 +736,7 @@ function drawers(opts: ArtOptions): Record<SpriteId, Draw> {
     sign_capitol: (ctx, w, h) => streetSign(ctx, w, h, 'CAPITOL BLVD'),
     capitol: idahoCapitol,
     sbu_hospital: sbuHospital,
+    access_denied: accessDenied,
     tunnel_portal: tunnelPortal,
     pontoon_deck: pontoonDeck,
     i90_sign: (ctx, w, h) => interstateSign(ctx, w, h, '90', ['EAST', 'BELLEVUE']),

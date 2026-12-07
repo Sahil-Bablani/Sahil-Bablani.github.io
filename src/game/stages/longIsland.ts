@@ -100,6 +100,8 @@ export const longIsland: StageDef = {
     // The hilltop hospital towers over campus as you pass.
     { sprite: 'sbu_hospital', at: 0.38, offset: -5 },
     { sprite: 'flagpole', at: 0.4, offset: -1.3 },
+    // The detour: an ACCESS DENIED gate at the campus entrance; the road carries on east.
+    { sprite: 'access_denied', at: 0.385, offset: 1.4 },
     { sprite: 'campus_hall', at: 0.43, offset: 1.9 },
     { sprite: 'barn', at: 0.6, offset: 2.6 },
     { sprite: 'flagpole', at: 0.62, offset: 1.4 },

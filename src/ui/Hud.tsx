@@ -7,6 +7,7 @@ export function Hud({ game, snap }: { game: Game; snap: Snapshot }) {
   const carRef = useRef<HTMLDivElement>(null);
   const gaugeRef = useRef<HTMLDivElement>(null);
   const offRef = useRef<HTMLSpanElement>(null);
+  const detourRef = useRef<HTMLDivElement>(null);
   const chapter = game.chapter;
 
   useEffect(
@@ -18,6 +19,9 @@ export function Hud({ game, snap }: { game: Game; snap: Snapshot }) {
         if (carRef.current) carRef.current.style.left = pct;
         if (gaugeRef.current) gaugeRef.current.style.setProperty('--speed', String(Math.min(1, h.speedPct)));
         if (offRef.current) offRef.current.hidden = !h.offRoad;
+        const d = game.chapter.detour;
+        const state = !d || h.progress < d.from || h.progress >= d.to ? '' : h.progress < d.recalc ? 'alert' : 'gps';
+        if (detourRef.current && detourRef.current.dataset.state !== state) detourRef.current.dataset.state = state;
       }),
     [game],
   );
@@ -46,6 +50,16 @@ export function Hud({ game, snap }: { game: Game; snap: Snapshot }) {
         </div>
         <span className="hud-progress-label">FINISH</span>
       </div>
+
+      {chapter.detour && (
+        <div ref={detourRef} className="hud-detour" data-state="" role="status" aria-live="polite">
+          <p className="hud-detour-alert">⛔ {chapter.detour.alert}</p>
+          <p className="hud-detour-gps">
+            <span className="hud-detour-label">GPS</span>
+            <span className="hud-detour-spin" aria-hidden="true">⟳</span> {chapter.detour.gps}…
+          </p>
+        </div>
+      )}
 
       <div className="hud-bottom">
         <div className="hud-flags">

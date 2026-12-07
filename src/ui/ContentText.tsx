@@ -15,19 +15,16 @@ export function Text({ value, as: Tag = 'span' }: { value: string; as?: 'span' |
   return <Tag>{value}</Tag>;
 }
 
-/** A real link, or a clearly disabled placeholder when no URL has been configured. */
-export function ContentLink({ link, className = '' }: { link: LinkItem; className?: string }) {
-  if (!link.href) {
-    return (
-      <span className={`link-disabled ${className}`} aria-disabled="true" title={HINT}>
-        {link.label} <small>(coming soon)</small>
-      </span>
-    );
-  }
+/** Whether a link is configured and should be shown. */
+export const hasLink = (link: LinkItem | null | undefined): link is LinkItem & { href: string } => !!link?.href;
+
+/** A real link. Links without a URL render nothing, so there are never dead buttons. */
+export function ContentLink({ link, className = '', label }: { link: LinkItem | null | undefined; className?: string; label?: string }) {
+  if (!hasLink(link)) return null;
   const external = /^https?:/.test(link.href);
   return (
     <a className={className} href={link.href} {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
-      {link.label}
+      {label ?? link.label}
       {external && <span className="sr-only"> (opens in a new tab)</span>}
     </a>
   );

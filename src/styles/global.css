@@ -100,14 +100,6 @@ body.no-scroll { overflow: hidden; }
 .btn-key { font-size: 0.8em; padding: 0.1em 0.4em; border: 1px solid currentColor; opacity: 0.85; }
 .btn-hint { font-size: 0.7em; opacity: 0.7; border: 1px solid currentColor; padding: 0 0.35em; }
 .btn-toggle[aria-pressed='true'] { border-color: var(--gold); color: var(--gold); }
-.link-disabled {
-  display: inline-flex; align-items: center; gap: 0.4em;
-  opacity: 0.6; cursor: not-allowed;
-  border-style: dashed !important;
-}
-.link-disabled small { text-decoration: none; font-weight: 400; }
-.btn.link-disabled { box-shadow: none; }
-.btn.link-disabled:hover { background: rgba(20, 14, 56, 0.85); border-color: rgba(180,160,255,0.5); }
 
 .badge {
   display: inline-block; margin-left: 0.6em;
@@ -166,6 +158,24 @@ kbd {
 .hud-flag.ff { border-color: var(--gold); color: var(--gold); }
 .hud-flag.warn { border-color: #ff6b4a; color: #ff6b4a; animation: blink 0.6s steps(2) infinite; }
 .hud-flag[hidden] { display: none; }
+.hud-detour { display: flex; justify-content: center; margin-top: 2.2cqw; pointer-events: none; }
+.hud-detour p { display: none; margin: 0; letter-spacing: 0.14em; font-weight: 700; }
+.hud-detour[data-state='alert'] .hud-detour-alert { display: block; }
+.hud-detour[data-state='gps'] .hud-detour-gps { display: flex; }
+.hud-detour-alert {
+  font-size: clamp(16px, 3.2cqw, 40px); padding: 0.25em 0.9em; color: #fff;
+  background: rgba(170, 16, 28, 0.82); border: 3px solid #ff5a5a;
+  box-shadow: 0 0 24px rgba(255, 40, 40, 0.75), inset 0 0 12px rgba(255, 120, 120, 0.5);
+  text-shadow: 0 0 8px #ff8080; animation: blink 0.5s steps(2) infinite;
+}
+.hud-detour-gps {
+  align-items: center; gap: 0.6em; font-size: clamp(11px, 1.6cqw, 20px); padding: 0.45em 1em;
+  color: var(--cyan); background: rgba(6, 4, 24, 0.8); border: 1px solid var(--cyan);
+  box-shadow: 0 0 14px rgba(80, 220, 255, 0.45);
+}
+.hud-detour-label { font-size: 0.7em; padding: 0.1em 0.4em; border: 1px solid currentColor; opacity: 0.8; }
+.hud-detour-spin { display: inline-block; animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
 .hud-speed {
   --speed: 0;
   position: relative; display: flex; align-items: baseline; gap: 0.3em;

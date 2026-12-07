@@ -75,6 +75,7 @@ export type SpriteId =
   | 'sign_capitol'
   | 'capitol'
   | 'sbu_hospital'
+  | 'access_denied'
   | 'tunnel_portal'
   | 'pontoon_deck'
   | 'i90_sign'
@@ -169,6 +170,7 @@ export const SPRITE_META: Record<SpriteId, SpriteMeta> = {
   sign_capitol: { w: 84, h: 92, scale: 2.4, collide: true },
   capitol: { w: 340, h: 200, scale: 8, collide: false },
   sbu_hospital: { w: 320, h: 220, scale: 6, collide: false },
+  access_denied: { w: 150, h: 84, scale: 2.6, collide: true },
   tunnel_portal: { w: 440, h: 150, scale: 3.4, collide: false },
   pontoon_deck: { w: 160, h: 24, scale: 4, collide: false },
   i90_sign: { w: 160, h: 84, scale: 2.6, collide: true },

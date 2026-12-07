@@ -20,20 +20,20 @@ describe('game state machine', () => {
   });
 
   it('opens a milestone story once and returns to driving when dismissed', () => {
-    const story = run({ type: 'START' }, { type: 'MILESTONE', id: 'origins' });
-    expect(story).toMatchObject({ phase: 'story', storyId: 'origins', reached: ['origins'] });
+    const story = run({ type: 'START' }, { type: 'MILESTONE', id: 'home' });
+    expect(story).toMatchObject({ phase: 'story', storyId: 'home', reached: ['home'] });
     const back = reduce(story, { type: 'DISMISS_STORY' });
     expect(back).toMatchObject({ phase: 'playing', storyId: null });
-    expect(reduce(back, { type: 'MILESTONE', id: 'origins' })).toBe(back);
+    expect(reduce(back, { type: 'MILESTONE', id: 'home' })).toBe(back);
   });
 
   it('ignores milestones while paused', () => {
     const paused = run({ type: 'START' }, { type: 'PAUSE' });
-    expect(reduce(paused, { type: 'MILESTONE', id: 'origins' })).toBe(paused);
+    expect(reduce(paused, { type: 'MILESTONE', id: 'home' })).toBe(paused);
   });
 
   it('finishes, replays with a fresh run, and quits to the title', () => {
-    const done = run({ type: 'START' }, { type: 'MILESTONE', id: 'origins' }, { type: 'DISMISS_STORY' }, { type: 'FINISH' });
+    const done = run({ type: 'START' }, { type: 'MILESTONE', id: 'home' }, { type: 'DISMISS_STORY' }, { type: 'FINISH' });
     expect(done.phase).toBe('complete');
     expect(simulates(done.phase)).toBe(true);
     const replay = reduce(done, { type: 'REPLAY' });

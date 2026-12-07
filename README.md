@@ -7,6 +7,11 @@ A plain, accessible HTML portfolio is always one click (or `#portfolio`) away.
 **Status:** vertical slice. Chapter 1 (Vancouver, BC) is playable; chapters 2–6
 appear in the portfolio's route list as *coming soon*.
 
+Chapter 1 follows a stylized personal route (not a literal map): it starts at
+BC Children's Hospital, crosses a bridge with the downtown skyline ahead, and
+reaches the **Home · Robson Street** checkpoint. It then goes through Stanley
+Park, past the Brockton Point totem poles, and ends on the open waterfront.
+
 ## Quick start
 
 Requires Node 18.18+ (tested on Node 20).
@@ -63,6 +68,12 @@ traffic. To add a chapter, write a new `StageDef` (types in
 [`src/game/stages/types.ts`](src/game/stages/types.ts)), register it in
 [`src/game/stages/index.ts`](src/game/stages/index.ts), and set
 `playable: true` on the chapter in the content config.
+
+Useful section and scenery options:
+
+- `water: 'left' | 'right' | 'both'` puts water (with a seawall) beside the road. Use `'both'` for bridges and open waterfronts.
+- `ground: 'city'` switches the verge to pavement.
+- Scenery rules with `where: 'city'` only spawn on city ground. Use them for storefronts and towers.
 
 ## Architecture
 
@@ -131,6 +142,10 @@ deploys `dist/`. It only runs **manually** (`workflow_dispatch`). To use it:
   [`backdrop.ts`](src/game/render/backdrop.ts)). The car is an original design
   inspired by large two-door luxury coupes. It has no manufacturer logos or
   badges.
+- Landmarks (hospital, bridge, Robson Street shops, park signs) are simplified
+  impressions. The totem poles are generic, stylized pixel art made as a
+  respectful nod to Brockton Point. They do not reproduce any specific pole
+  or its designs.
 - Audio is synthesized at runtime with the Web Audio API. There are no
   recorded or licensed music or sound files.
 - The pseudo-3D road technique follows Jake Gordon's well-known write-up and

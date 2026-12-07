@@ -110,22 +110,24 @@ export const content: SiteContent = {
       number: 1,
       location: 'Vancouver, BC',
       title: 'Origins',
-      mood: 'Blue-purple dusk, mountain silhouettes, waterfront roads.',
+      mood: "Blue-purple dusk: BC Children's Hospital, a bridge into downtown, Robson Street, Stanley Park and the waterfront.",
       playable: true,
       milestones: {
-        origins: {
-          kicker: 'CHECKPOINT 01 · VANCOUVER, BC',
-          title: 'Origins',
+        home: {
+          kicker: 'CHECKPOINT 01 · ROBSON STREET',
+          title: 'Home',
           body: [
-            TODO('A short story about where it all started in Vancouver (2–3 sentences).'),
-            TODO('Optional: a formative moment, first program, or what sparked the interest in computing.'),
+            "The road started at BC Children's Hospital, crossed the bridge into downtown, and found home here on Robson Street, with family.",
+            TODO('Optional: a sentence about family or growing up on Robson Street.'),
           ],
         },
       },
       completion: {
         kicker: 'CHAPTER 1 COMPLETE',
         title: 'Vancouver, BC · Origins',
-        body: [TODO('One-line wrap-up for the Vancouver chapter.')],
+        body: [
+          "From BC Children's Hospital, over the bridge, home on Robson Street, through Stanley Park past the Brockton Point totem poles, and out to the water.",
+        ],
       },
     },
     {

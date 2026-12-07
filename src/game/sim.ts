@@ -169,8 +169,10 @@ export function stepWorld(world: World, input: DriveInput, dt: number, opts: Ste
   // Waterfront seawall: a soft wall instead of driving into the water.
   if (seg.water) {
     const wallX = 1.15;
-    if ((seg.water === 'left' && v.x < -wallX) || (seg.water === 'right' && v.x > wallX)) {
-      v.x = seg.water === 'left' ? -wallX : wallX;
+    const left = seg.water !== 'right' && v.x < -wallX;
+    const right = seg.water !== 'left' && v.x > wallX;
+    if (left || right) {
+      v.x = left ? -wallX : wallX;
       v.speed *= 1 - 1.2 * dt;
       if (world.bump < 0.2 && pct > 0.2) events.bumped = true;
       world.bump = Math.max(world.bump, 0.25);

@@ -409,6 +409,198 @@ function gate(ctx: Ctx2D, w: number, h: number, label: string, color: string, ch
   return em;
 }
 
+function windowGrid(
+  ctx: Ctx2D, x0: number, y0: number, x1: number, y1: number, cw: number, ch: number,
+  lit: string[], dark: string, rng: () => number, litChance: number,
+): void {
+  for (let y = y0; y + ch - 1 <= y1; y += ch + 2) {
+    for (let x = x0; x + cw - 1 <= x1; x += cw + 2) {
+      rect(ctx, x, y, cw, ch, rng() < litChance ? lit[Math.floor(rng() * lit.length)] : dark);
+    }
+  }
+}
+
+/** Where the road begins: a low, modern hospital campus with a lit sign band. */
+function hospital(ctx: Ctx2D, w: number, h: number): Emitter[] {
+  const rng = createRng(77);
+  // Rear wing.
+  rect(ctx, 20, 18, w - 64, h - 18, '#2a2650');
+  rect(ctx, 20, 18, w - 64, 2, '#7d72b8');
+  windowGrid(ctx, 26, 26, w - 50, h - 50, 6, 4, ['#ffe2a8', '#bfe6ff'], '#1b1838', rng, 0.55);
+  // Front block.
+  rect(ctx, 0, 50, w, h - 50, '#353062');
+  rect(ctx, 0, 50, w, 2, '#a99ae0');
+  windowGrid(ctx, 6, 76, w - 8, h - 26, 8, 5, ['#ffe9b8', '#ffd08a', '#c9ecff'], '#211d44', rng, 0.6);
+  // Colourful facade panels.
+  const panels = ['#ff6b8b', '#ffd24f', '#4fd6c8', '#8f7bff', '#ff9f4f'];
+  for (let k = 0; k < 10; k++) rect(ctx, 8 + k * 20, 70, 12, 3, panels[k % panels.length]);
+  // Sign band, raised above the roofline so it reads from a distance.
+  rect(ctx, 34, 22, w - 68, 46, '#120e26');
+  rect(ctx, 34, 22, w - 68, 2, '#4ff0ff');
+  rect(ctx, 34, 66, w - 68, 2, '#4ff0ff');
+  for (const [line, y] of [["BC CHILDREN'S", 25], ['HOSPITAL', 45]] as const) {
+    blit(ctx, pixelText(line, 18, '#4ff0ff'), w / 2 + 1, y + 1);
+    blit(ctx, pixelText(line, 18, '#ffffff'), w / 2, y);
+  }
+  // Glass entrance canopy.
+  rect(ctx, w / 2 - 26, h - 24, 52, 24, '#4a6bb0');
+  for (let x = w / 2 - 24; x < w / 2 + 24; x += 6) rect(ctx, x, h - 22, 4, 22, '#bfe6ff');
+  rect(ctx, w / 2 - 32, h - 28, 64, 4, '#d8d2f0');
+  // Rooftop helipad beacon.
+  rect(ctx, w - 70, 12, 24, 6, '#3a3560');
+  return [
+    { x: w / 2, y: 45, r: 40, color: '#4ff0ff' },
+    { x: w / 2, y: h - 12, r: 20, color: '#bfe6ff' },
+    { x: w - 58, y: 11, r: 5, color: '#ff4060' },
+  ];
+}
+
+/** Bridge portal: twin concrete towers joined by a lit beam, spanning the deck. */
+function bridgeSpan(ctx: Ctx2D, w: number, h: number): Emitter[] {
+  const towerW = 22;
+  const em: Emitter[] = [];
+  for (const x of [0, w - towerW]) {
+    rect(ctx, x, 0, towerW, h, '#3b3566');
+    rect(ctx, x + 2, 0, 3, h, '#8f84c8');
+    rect(ctx, x + towerW - 4, 0, 4, h, '#262145');
+    for (let y = 30; y < h - 10; y += 22) rect(ctx, x + 6, y, towerW - 12, 10, '#1d1938');
+    rect(ctx, x - 2, 0, towerW + 4, 5, '#c7bdf0');
+    em.push({ x: x + towerW / 2, y: 1, r: 6, color: '#ff4060' });
+  }
+  // Cross beam with a row of deck lights underneath.
+  rect(ctx, towerW, 16, w - towerW * 2, 12, '#2f2a55');
+  rect(ctx, towerW, 16, w - towerW * 2, 2, '#a99ae0');
+  rect(ctx, towerW, 26, w - towerW * 2, 2, '#1a1634');
+  for (let x = towerW + 10; x < w - towerW - 6; x += 22) {
+    rect(ctx, x, 28, 6, 2, '#ffe6b0');
+    em.push({ x: x + 3, y: 30, r: 9, color: '#ffcf7a' });
+  }
+  // Suspender cables fanning down from the towers.
+  for (let k = 1; k <= 4; k++) {
+    for (let y = 30; y < h; y += 2) {
+      const t = (y - 30) / (h - 30);
+      rect(ctx, towerW + k * 6 * t * 2, y, 1, 1, '#8f84c8');
+      rect(ctx, w - towerW - 1 - k * 6 * t * 2, y, 1, 1, '#8f84c8');
+    }
+  }
+  return em;
+}
+
+/** Downtown storefront: upper floors, an awning, and a glowing shop window. */
+function shop(ctx: Ctx2D, w: number, h: number, seed: number, facade: string, trim: string, awning: string, neon: string, label: string): Emitter[] {
+  const rng = createRng(seed);
+  rect(ctx, 0, 0, w, h, facade);
+  rect(ctx, 0, 0, w, 3, trim);
+  rect(ctx, 0, 3, w, 1, mix(facade, '#000000', 0.4));
+  windowGrid(ctx, 6, 10, w - 6, h - 48, 9, 9, ['#ffe2a8', '#ffc7d8', '#c9ecff'], mix(facade, '#000000', 0.45), rng, 0.6);
+  // Neon blade sign.
+  const sign = pixelText(label, 9, '#ffffff');
+  rect(ctx, w / 2 - sign.width / 2 - 4, h - 46, sign.width + 8, 13, '#120e26');
+  blit(ctx, pixelText(label, 9, neon), w / 2 + 1, h - 44);
+  blit(ctx, sign, w / 2, h - 45);
+  // Striped awning.
+  for (let x = 0; x < w; x += 8) rect(ctx, x, h - 32, 4, 6, awning);
+  for (let x = 4; x < w; x += 8) rect(ctx, x, h - 32, 4, 6, '#f2eefc');
+  // Shop window and door.
+  rect(ctx, 4, h - 26, w - 8, 26, '#2a2140');
+  rect(ctx, 6, h - 24, w - 28, 20, '#ffd9a0');
+  rect(ctx, 6, h - 24, w - 28, 3, '#fff1d6');
+  for (let x = 10; x < w - 24; x += 12) rect(ctx, x, h - 12, 6, 8, mix('#ffd9a0', facade, 0.5));
+  rect(ctx, w - 18, h - 22, 10, 22, '#5a3a5c');
+  return [
+    { x: w / 2, y: h - 40, r: 16, color: neon },
+    { x: (w - 20) / 2, y: h - 14, r: 18, color: '#ffc27a' },
+  ];
+}
+
+/** Glass downtown tower set back from the street. */
+function tower(ctx: Ctx2D, w: number, h: number, seed: number, body: string, glass: string[]): Emitter[] {
+  const rng = createRng(seed);
+  rect(ctx, 6, 10, w - 12, h - 10, body);
+  rect(ctx, 0, 24, w, h - 24, mix(body, '#ffffff', 0.06));
+  rect(ctx, 0, 24, 2, h - 24, '#9f93d8');
+  rect(ctx, w / 2 - 1, 0, 2, 10, '#7d72b8');
+  windowGrid(ctx, 4, 28, w - 4, h - 4, 4, 3, glass, mix(body, '#000000', 0.35), rng, 0.45);
+  return [{ x: w / 2, y: 1, r: 5, color: '#ff4060' }];
+}
+
+function streetSign(ctx: Ctx2D, w: number, h: number, label: string): Emitter[] {
+  const cx = Math.floor(w / 2);
+  rect(ctx, cx - 1, 16, 3, h - 16, '#5a5878');
+  rect(ctx, cx - 1, 16, 1, h - 16, '#9a97b8');
+  const text = pixelText(label, 10, '#ffffff');
+  const sw = Math.min(w, text.width + 10);
+  rect(ctx, cx - sw / 2, 2, sw, 16, '#ffffff');
+  rect(ctx, cx - sw / 2 + 1, 3, sw - 2, 14, '#1e6b45');
+  blit(ctx, text, cx, 3);
+  return [];
+}
+
+function parkSign(ctx: Ctx2D, w: number, h: number, lines: [string, string]): Emitter[] {
+  rect(ctx, 14, 30, 5, h - 30, '#4a2e24');
+  rect(ctx, w - 19, 30, 5, h - 30, '#4a2e24');
+  rect(ctx, 0, 0, w, 36, '#5c3a2a');
+  rect(ctx, 0, 0, w, 2, '#9a6a4a');
+  rect(ctx, 2, 2, w - 4, 32, '#6e4632');
+  for (let y = 8; y < 34; y += 7) rect(ctx, 2, y, w - 4, 1, '#5c3a2a');
+  blit(ctx, pixelText(lines[0], 12, '#f4e6c8'), w / 2, 3);
+  blit(ctx, pixelText(lines[1], 8, '#e0c89a'), w / 2, 21);
+  return [{ x: w / 2, y: 18, r: 14, color: '#ffcf7a' }];
+}
+
+/**
+ * A stylized carved pole in the spirit of the Brockton Point totem poles. Generic shapes only;
+ * it doesn't copy any specific pole's design.
+ */
+function totem(ctx: Ctx2D, w: number, h: number, seed: number, wings: boolean): void {
+  const rng = createRng(seed);
+  const cx = Math.floor(w / 2);
+  const half = 8;
+  const palettes = [
+    ['#b8323a', '#1a1414', '#e8dcc0'],
+    ['#2f8a86', '#1a1414', '#e8dcc0'],
+    ['#1a1414', '#b8323a', '#e8dcc0'],
+    ['#d8c49a', '#1a1414', '#2f8a86'],
+  ];
+  rect(ctx, cx - half, 10, half * 2, h - 10, '#6a4434');
+  rect(ctx, cx - half, 10, 2, h - 10, '#8c5e46');
+  let y = 14;
+  let k = Math.floor(rng() * palettes.length);
+  while (y < h - 18) {
+    const fh = 18 + Math.floor(rng() * 8);
+    const [base, line, accent] = palettes[k++ % palettes.length];
+    rect(ctx, cx - half, y, half * 2, fh - 2, base);
+    // Brow and eyes.
+    rect(ctx, cx - half + 2, y + 3, half * 2 - 4, 2, line);
+    rect(ctx, cx - 6, y + 6, 4, 3, accent);
+    rect(ctx, cx + 2, y + 6, 4, 3, accent);
+    rect(ctx, cx - 5, y + 7, 2, 1, line);
+    rect(ctx, cx + 3, y + 7, 2, 1, line);
+    // Beak or mouth.
+    if (rng() < 0.4) {
+      rect(ctx, cx - 2, y + 10, 4, 6, accent);
+      rect(ctx, cx - 1, y + 15, 2, 2, line);
+    } else {
+      rect(ctx, cx - 5, y + 12, 10, 2, line);
+      rect(ctx, cx - 4, y + 11, 8, 1, accent);
+    }
+    rect(ctx, cx - half, y + fh - 2, half * 2, 2, '#3a241c');
+    y += fh;
+  }
+  // Crown figure, optionally with outstretched wings.
+  rect(ctx, cx - half + 1, 2, half * 2 - 2, 10, '#1a1414');
+  rect(ctx, cx - 3, 5, 2, 2, '#e8dcc0');
+  rect(ctx, cx + 1, 5, 2, 2, '#e8dcc0');
+  if (wings) {
+    for (let i = 0; i < cx - half; i++) {
+      const wy = 12 + Math.round(i * 0.35);
+      rect(ctx, cx - half - 1 - i, wy, 1, 6 - Math.floor(i / 5), i % 4 < 2 ? '#1a1414' : '#b8323a');
+      rect(ctx, cx + half + i, wy, 1, 6 - Math.floor(i / 5), i % 4 < 2 ? '#1a1414' : '#b8323a');
+    }
+  }
+  rect(ctx, cx - half - 2, h - 4, half * 2 + 4, 4, '#3a3350');
+}
+
 function withFog(src: HTMLCanvasElement, fog: string): HTMLCanvasElement[] {
   return [0.3, 0.55, 0.78].map((amount) => {
     const c = makeCanvas(src.width, src.height);
@@ -462,6 +654,19 @@ export function buildSprites(opts: ArtOptions): SpriteBank {
     sailboat: make('sailboat', sailboat),
     billboard_welcome: make('billboard_welcome', (ctx, w, h) => billboard(ctx, w, h, ['VANCOUVER', 'BRITISH COLUMBIA'], '#ff4fa3', '#4ff0ff')),
     billboard_title: make('billboard_title', (ctx, w, h) => billboard(ctx, w, h, ['THE ROAD', 'SO FAR'], '#4ff0ff', '#ffd24f')),
+    hospital: make('hospital', hospital),
+    bridge_span: make('bridge_span', bridgeSpan),
+    shop_a: make('shop_a', (ctx, w, h) => shop(ctx, w, h, 31, '#5a3050', '#d48aa8', '#c0284f', '#ff4fa3', 'CAFE')),
+    shop_b: make('shop_b', (ctx, w, h) => shop(ctx, w, h, 37, '#2e3a66', '#8fb0ff', '#2f8a86', '#4ff0ff', 'BOOKS')),
+    shop_c: make('shop_c', (ctx, w, h) => shop(ctx, w, h, 41, '#4a3a2e', '#e0b080', '#8f6bd8', '#ffd24f', 'NOODLES')),
+    tower_a: make('tower_a', (ctx, w, h) => tower(ctx, w, h, 43, '#26244e', ['#9fd0ff', '#ffe2a8', '#6fb6e6'])),
+    tower_b: make('tower_b', (ctx, w, h) => tower(ctx, w, h, 53, '#2e2246', ['#ffd88a', '#ffb4c8', '#c9ecff'])),
+    sign_robson: make('sign_robson', (ctx, w, h) => streetSign(ctx, w, h, 'ROBSON ST')),
+    sign_stanley: make('sign_stanley', (ctx, w, h) => parkSign(ctx, w, h, ['STANLEY PARK', 'SEAWALL · BROCKTON POINT'])),
+    sign_brockton: make('sign_brockton', (ctx, w, h) => parkSign(ctx, w, h, ['BROCKTON POINT', 'TOTEM POLES'])),
+    totem_a: make('totem_a', (ctx, w, h) => totem(ctx, w, h, 3, true)),
+    totem_b: make('totem_b', (ctx, w, h) => totem(ctx, w, h, 8, false)),
+    totem_c: make('totem_c', (ctx, w, h) => totem(ctx, w, h, 15, false)),
     gate_start: make('gate_start', (ctx, w, h) => gate(ctx, w, h, opts.gateLabels.start, '#4ff0ff', false)),
     gate_milestone: make('gate_milestone', (ctx, w, h) => gate(ctx, w, h, opts.gateLabels.milestone, '#ffd24f', false)),
     gate_finish: make('gate_finish', (ctx, w, h) => gate(ctx, w, h, opts.gateLabels.finish, '#ff4fa3', true)),

@@ -33,7 +33,7 @@ describe('stage data', () => {
     const b = buildTrack(vancouver);
     expect(a.segments.length).toBe(b.segments.length);
     expect(a.segments.map((s) => s.sprites.length)).toEqual(b.segments.map((s) => s.sprites.length));
-    const mz = a.milestoneZ.origins;
+    const mz = a.milestoneZ.home;
     expect(mz).toBeGreaterThan(a.startIndex * 200);
     expect(a.finishZ).toBeGreaterThan(mz);
   });
@@ -44,7 +44,7 @@ describe('stage progression', () => {
     const world = createWorld(vancouver);
     setCruise(world.vehicle, true);
     const { milestones, finished, seconds } = drive(world, 120);
-    expect(milestones).toEqual(['origins']);
+    expect(milestones).toEqual(['home']);
     expect(finished).toBe(true);
     expect(seconds).toBeGreaterThan(25);
     expect(seconds).toBeLessThan(65);
@@ -73,7 +73,7 @@ describe('stage progression', () => {
     expect(p1).toBeGreaterThan(0.3);
     expect(p1).toBeLessThan(milestoneProgress(world)[0].at);
     const first = drive(world, 10);
-    expect(first.milestones).toEqual(['origins']);
+    expect(first.milestones).toEqual(['home']);
     skipAhead(world);
     expect(progress(world)).toBeGreaterThan(0.85);
     expect(drive(world, 15).finished).toBe(true);

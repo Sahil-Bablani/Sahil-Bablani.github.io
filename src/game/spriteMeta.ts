@@ -15,6 +15,19 @@ export type SpriteId =
   | 'sailboat'
   | 'billboard_welcome'
   | 'billboard_title'
+  | 'hospital'
+  | 'bridge_span'
+  | 'shop_a'
+  | 'shop_b'
+  | 'shop_c'
+  | 'tower_a'
+  | 'tower_b'
+  | 'sign_robson'
+  | 'sign_stanley'
+  | 'sign_brockton'
+  | 'totem_a'
+  | 'totem_b'
+  | 'totem_c'
   | 'gate_start'
   | 'gate_milestone'
   | 'gate_finish'
@@ -44,6 +57,19 @@ export const SPRITE_META: Record<SpriteId, SpriteMeta> = {
   sailboat: { w: 40, h: 48, scale: 4, collide: false },
   billboard_welcome: { w: 128, h: 72, scale: 3, collide: true },
   billboard_title: { w: 128, h: 72, scale: 3, collide: true },
+  hospital: { w: 208, h: 128, scale: 3.6, collide: true },
+  bridge_span: { w: 360, h: 150, scale: 3.4, collide: false },
+  shop_a: { w: 96, h: 112, scale: 3.4, collide: true },
+  shop_b: { w: 88, h: 128, scale: 3.4, collide: true },
+  shop_c: { w: 104, h: 100, scale: 3.4, collide: true },
+  tower_a: { w: 84, h: 220, scale: 3.6, collide: true },
+  tower_b: { w: 72, h: 180, scale: 3.6, collide: true },
+  sign_robson: { w: 64, h: 92, scale: 2.4, collide: true },
+  sign_stanley: { w: 112, h: 60, scale: 2.6, collide: true },
+  sign_brockton: { w: 112, h: 60, scale: 2.6, collide: true },
+  totem_a: { w: 40, h: 132, scale: 3, collide: true },
+  totem_b: { w: 28, h: 112, scale: 3, collide: true },
+  totem_c: { w: 30, h: 124, scale: 3, collide: true },
   gate_start: { w: 320, h: 120, scale: 3.2, collide: false },
   gate_milestone: { w: 320, h: 120, scale: 3.2, collide: false },
   gate_finish: { w: 320, h: 120, scale: 3.2, collide: false },

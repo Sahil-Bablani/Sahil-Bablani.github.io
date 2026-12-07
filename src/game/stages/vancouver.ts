@@ -1,24 +1,32 @@
 import type { StageDef } from './types';
 
-/** Chapter 1 · Vancouver, BC · Origins. Dusk, mountains, waterfront seawall. */
+/** Chapter 1 · Vancouver, BC · Origins. Dusk over the hospital, bridge, Robson Street, Stanley Park and the water. */
 export const vancouver: StageDef = {
   id: 'vancouver',
   seed: 604,
+  // A stylized personal route, not a literal map:
+  // BC Children's Hospital → bridge into downtown → Robson Street (home) →
+  // Stanley Park → Brockton Point totem poles → the open waterfront.
   sections: [
-    { length: 70, water: 'left' },
-    { length: 120, curve: 2, hill: 10, water: 'left' },
-    { length: 90, hill: -10, water: 'left' },
-    { length: 160, curve: -3, sCurve: true, hill: 20 },
-    { length: 110, curve: 4, hill: 30 },
-    { length: 100, hill: -40 },
-    { length: 150, curve: -2, water: 'left' },
-    { length: 120, curve: 3, hill: 25, water: 'left' },
-    { length: 80, hill: -25 },
-    { length: 170, curve: 4, sCurve: true, hill: -10 },
-    { length: 110, curve: -4, hill: 20 },
-    { length: 180, hill: -10, water: 'left' },
-    { length: 120, curve: 2, water: 'left' },
-    { length: 130 },
+    // 0.00–0.17 · Hospital neighbourhood: blossoms and evergreens.
+    { length: 90 },
+    { length: 120, curve: 2, hill: 10 },
+    { length: 80, hill: -15 },
+    // 0.17–0.32 · The bridge, rising over the water with downtown ahead.
+    { length: 130, curve: -1, hill: 22, water: 'both' },
+    { length: 130, hill: -22, water: 'both' },
+    // 0.32–0.60 · Downtown and Robson Street.
+    { length: 90, curve: 3, hill: 4, ground: 'city' },
+    { length: 300, curve: 2, sCurve: true, hill: 8, ground: 'city' },
+    { length: 90, curve: -3, hill: -4, ground: 'city' },
+    // 0.60–0.78 · Stanley Park: tall cedars close to the road.
+    { length: 160, curve: 4, sCurve: true, hill: 18 },
+    { length: 140, curve: -3, hill: -12 },
+    // 0.78–0.87 · Brockton Point: totem poles on the point, water opening up.
+    { length: 150, curve: 2, water: 'left' },
+    // 0.87–1.00 · The waterfront, opening up to water on both sides.
+    { length: 120, curve: -2, hill: -10, water: 'left' },
+    { length: 130, water: 'both' },
   ],
   palette: {
     sky: [
@@ -38,6 +46,7 @@ export const vancouver: StageDef = {
     grass: ['#1d3a3f', '#19333a'],
     water: ['#24336e', '#1f2d63'],
     sidewalk: ['#5f5a78', '#58536f'],
+    pavement: ['#2c2846', '#29253f'],
     carRim: '#8a7cc8',
   },
   backdrop: [
@@ -79,33 +88,63 @@ export const vancouver: StageDef = {
     },
   ],
   scenery: [
-    // Seawall: railing, lamps and boats on the water side.
+    // Hospital neighbourhood.
+    { sprite: 'blossom', side: 'both', every: 4, offset: [1.4, 2.6], to: 0.16, where: 'land', chance: 0.8 },
+    { sprite: 'conifer', side: 'both', every: 5, offset: [2.6, 5], to: 0.16, where: 'land', chance: 0.8 },
+    { sprite: 'lamp', side: 'both', every: 16, offset: [1.18, 1.18], to: 0.16, where: 'land' },
+    // Bridge: railings, lamps and boats on both sides.
     { sprite: 'railing', side: 'left', every: 2, offset: [1.28, 1.28], where: 'water' },
+    { sprite: 'railing', side: 'right', every: 2, offset: [1.28, 1.28], where: 'water' },
     { sprite: 'lamp', side: 'left', every: 14, offset: [1.18, 1.18], where: 'water' },
-    { sprite: 'sailboat', side: 'left', every: 45, offset: [3.5, 7], chance: 0.8, where: 'water' },
-    // Forested land.
-    { sprite: 'conifer', side: 'left', every: 3, offset: [1.5, 4], chance: 0.85, where: 'land' },
-    { sprite: 'cedar', side: 'left', every: 7, offset: [2.2, 5], chance: 0.8, where: 'land' },
-    { sprite: 'conifer', side: 'right', every: 3, offset: [1.5, 3.8], chance: 0.8, where: 'land', to: 0.7 },
-    { sprite: 'cedar', side: 'right', every: 6, offset: [2.2, 5.5], chance: 0.85, where: 'land' },
-    { sprite: 'bush', side: 'right', every: 5, offset: [1.25, 1.6], chance: 0.6, where: 'land' },
-    { sprite: 'rock', side: 'both', every: 31, offset: [1.4, 2.2], chance: 0.6, where: 'land' },
-    { sprite: 'lamp', side: 'right', every: 28, offset: [1.18, 1.18], where: 'land' },
-    // Cherry blossoms around the checkpoint and the final stretch.
-    { sprite: 'blossom', side: 'right', every: 4, offset: [1.45, 2.6], from: 0.4, to: 0.56, where: 'land' },
-    { sprite: 'blossom', side: 'both', every: 5, offset: [1.45, 2.8], from: 0.72, to: 1, where: 'land', chance: 0.9 },
+    { sprite: 'lamp', side: 'right', every: 14, offset: [1.18, 1.18], where: 'water' },
+    { sprite: 'sailboat', side: 'both', every: 18, offset: [3.5, 8], chance: 0.8, where: 'water', to: 0.33 },
+    { sprite: 'sailboat', side: 'both', every: 12, offset: [3, 9], chance: 0.85, where: 'water', from: 0.86 },
+    // Downtown: towers behind storefronts, lamps on the sidewalk.
+    { sprite: 'tower_a', side: 'both', every: 7, offset: [3.2, 5.5], where: 'city', chance: 0.9 },
+    { sprite: 'tower_b', side: 'both', every: 9, offset: [2.6, 4.2], where: 'city', chance: 0.9 },
+    { sprite: 'shop_a', side: 'left', every: 9, offset: [1.35, 1.5], where: 'city' },
+    { sprite: 'shop_b', side: 'right', every: 8, offset: [1.35, 1.5], where: 'city' },
+    { sprite: 'shop_c', side: 'both', every: 11, offset: [1.35, 1.55], where: 'city' },
+    { sprite: 'lamp', side: 'both', every: 6, offset: [1.18, 1.18], where: 'city' },
+    { sprite: 'blossom', side: 'both', every: 13, offset: [1.25, 1.3], where: 'city', chance: 0.7 },
+    // Stanley Park: dense forest on both sides.
+    { sprite: 'cedar', side: 'both', every: 2, offset: [1.5, 4.5], from: 0.6, to: 0.86, where: 'land', chance: 0.9 },
+    { sprite: 'conifer', side: 'both', every: 3, offset: [1.4, 3.6], from: 0.6, to: 0.86, where: 'land', chance: 0.9 },
+    { sprite: 'bush', side: 'both', every: 5, offset: [1.2, 1.5], from: 0.6, to: 0.86, where: 'land', chance: 0.6 },
+    { sprite: 'rock', side: 'both', every: 29, offset: [1.4, 2.2], from: 0.6, where: 'land', chance: 0.6 },
+    // Seawall around the point and along the waterfront.
+    { sprite: 'cedar', side: 'right', every: 6, offset: [2.4, 6], from: 0.86, to: 0.92, where: 'land', chance: 0.7 },
+    { sprite: 'blossom', side: 'right', every: 7, offset: [1.45, 2.6], from: 0.88, where: 'land', chance: 0.8 },
+    { sprite: 'lamp', side: 'right', every: 24, offset: [1.18, 1.18], from: 0.86, where: 'land' },
   ],
   landmarks: [
-    { sprite: 'billboard_welcome', at: 0.035, offset: 1.6 },
-    { sprite: 'billboard_title', at: 0.3, offset: 1.7 },
-    { sprite: 'billboard_title', at: 0.82, offset: -1.7 },
+    // Where the road begins (visible from the title screen).
+    { sprite: 'hospital', at: 0.012, offset: 1.9 },
+    { sprite: 'billboard_welcome', at: 0.33, offset: -1.6 },
+    // Robson Street signs leading up to home.
+    { sprite: 'sign_robson', at: 0.37, offset: 1.22 },
+    { sprite: 'sign_robson', at: 0.44, offset: -1.22 },
+    { sprite: 'sign_robson', at: 0.49, offset: 1.22 },
+    { sprite: 'sign_stanley', at: 0.605, offset: 1.5 },
+    { sprite: 'sign_brockton', at: 0.79, offset: 1.5 },
+    // Brockton Point totem poles.
+    { sprite: 'totem_a', at: 0.8, offset: 2 },
+    { sprite: 'totem_b', at: 0.806, offset: 1.6 },
+    { sprite: 'totem_c', at: 0.812, offset: 2.4 },
+    { sprite: 'totem_a', at: 0.818, offset: 1.7 },
+    { sprite: 'totem_b', at: 0.824, offset: 2.6 },
+    { sprite: 'totem_c', at: 0.83, offset: 1.6 },
+    { sprite: 'totem_b', at: 0.836, offset: 2.1 },
+    { sprite: 'billboard_title', at: 0.93, offset: 1.8 },
+    // Bridge portals.
+    ...[0.2, 0.25, 0.3].map((at) => ({ sprite: 'bridge_span' as const, at, offset: 0 })),
   ],
-  milestones: [{ id: 'origins', at: 0.5 }],
+  milestones: [{ id: 'home', at: 0.5 }],
   traffic: {
     count: 14,
     speed: [0.3, 0.55],
     models: ['car_sedan_white', 'car_sedan_red', 'car_hatch_teal', 'car_van_silver', 'car_suv_blue'],
   },
   particles: { kind: 'petals', density: 26 },
-  gateLabels: { start: 'CHAPTER 1 · VANCOUVER', milestone: 'CHECKPOINT · ORIGINS', finish: 'END OF CHAPTER 1' },
+  gateLabels: { start: 'CHAPTER 1 · VANCOUVER', milestone: 'HOME · ROBSON ST', finish: 'END OF CHAPTER 1' },
 };

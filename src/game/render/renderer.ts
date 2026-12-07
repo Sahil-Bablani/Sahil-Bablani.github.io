@@ -140,13 +140,13 @@ export class Renderer {
     const r1 = w1 / 7;
     const r2 = w2 / 7;
 
-    ctx.fillStyle = p.grass[i];
+    ctx.fillStyle = seg.city ? (p.pavement ?? p.sidewalk)[i] : p.grass[i];
     ctx.fillRect(0, y2, VIEW_W, y1 - y2 + 1);
 
     if (seg.water) {
       const s1 = w1 * 0.18;
       const s2 = w2 * 0.18;
-      if (seg.water === 'left') {
+      if (seg.water !== 'right') {
         const e1 = x1 - w1 - r1 - s1;
         const e2 = x2 - w2 - r2 - s2;
         this.poly(0, y1 + 1, e1, y1 + 1, e2, y2, 0, y2, p.water[i]);
@@ -156,11 +156,17 @@ export class Renderer {
           ctx.fillStyle = '#ffb0c8';
           ctx.fillRect(Math.round(e1 * gx * 0.9), y1, Math.max(2, Math.round(w1 / 60)), 1);
         }
-      } else {
+      }
+      if (seg.water !== 'left') {
         const e1 = x1 + w1 + r1 + s1;
         const e2 = x2 + w2 + r2 + s2;
         this.poly(e1, y1 + 1, VIEW_W, y1 + 1, VIEW_W, y2, e2, y2, p.water[i]);
         this.poly(x1 + w1 + r1, y1 + 1, e1, y1 + 1, e2, y2, x2 + w2 + r2, y2, p.sidewalk[i]);
+        if ((seg.index * 11 + Math.floor(this.t * 5)) % 4 === 0 && e1 < VIEW_W - 4) {
+          const gx = ((seg.index * 31) % 89) / 89;
+          ctx.fillStyle = '#ffb0c8';
+          ctx.fillRect(Math.round(e1 + (VIEW_W - e1) * gx * 0.9), y1, Math.max(2, Math.round(w1 / 60)), 1);
+        }
       }
     }
 

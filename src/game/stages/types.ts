@@ -8,8 +8,10 @@ export interface TrackSection {
   hill?: number; // height change in segment lengths
   /** S-curve: first half curves one way, second half the other. */
   sCurve?: boolean;
-  /** Which side of the road is water (waterfront roads). */
-  water?: 'left' | 'right';
+  /** Which side of the road is water (waterfront roads; 'both' for bridges). */
+  water?: 'left' | 'right' | 'both';
+  /** Ground beside the road: grass (default) or city pavement. */
+  ground?: 'grass' | 'city';
 }
 
 export interface SceneryRule {
@@ -22,8 +24,8 @@ export interface SceneryRule {
   /** Progress range (0..1 of the stage) where the rule applies. */
   from?: number;
   to?: number;
-  /** Place only where the chosen side is water, land, or either. */
-  where?: 'water' | 'land' | 'any';
+  /** Place only where the chosen side is water, grass, city pavement, or anywhere. */
+  where?: 'water' | 'land' | 'city' | 'any';
 }
 
 export interface Landmark {
@@ -76,6 +78,8 @@ export interface StagePalette {
   grass: [string, string];
   water: [string, string];
   sidewalk: [string, string];
+  /** Ground colour for city sections (defaults to the sidewalk colour). */
+  pavement?: [string, string];
   /** Tint applied to the player car's body highlights to match ambient light. */
   carRim: string;
 }

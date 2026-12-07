@@ -36,7 +36,8 @@ export interface Segment {
   dark: boolean;
   sprites: SpriteInstance[];
   cars: TrafficCar[];
-  water: 'left' | 'right' | null;
+  water: 'left' | 'right' | 'both' | null;
+  city: boolean;
   marker: SegmentMarker | null;
   /** Renderer scratch values. */
   clip: number;
@@ -70,6 +71,7 @@ export function buildTrack(stage: StageDef): Track {
   const segments: Segment[] = [];
   const lastY = () => (segments.length === 0 ? 0 : segments[segments.length - 1].p2.world.y);
 
+  let city = false;
   const addSegment = (curve: number, y: number, water: Segment['water']) => {
     const n = segments.length;
     segments.push({
@@ -81,6 +83,7 @@ export function buildTrack(stage: StageDef): Track {
       sprites: [],
       cars: [],
       water,
+      city,
       marker: null,
       clip: 0,
       fog: 0,
@@ -107,6 +110,7 @@ export function buildTrack(stage: StageDef): Track {
   addSection(START_INDEX + 8, 0, 0, stage.sections[0]?.water ?? null);
   for (const s of stage.sections) {
     const water = s.water ?? null;
+    city = s.ground === 'city';
     if (s.sCurve) {
       const half = Math.round(s.length / 2);
       addSection(half, s.curve ?? 0, (s.hill ?? 0) / 2, water);
@@ -115,6 +119,7 @@ export function buildTrack(stage: StageDef): Track {
       addSection(s.length, s.curve ?? 0, s.hill ?? 0, water);
     }
   }
+  city = false;
   const finishIndex = segments.length;
   // Run-off after the finish so the camera has road to look at while coasting.
   addSection(DRAW_DISTANCE + 80, 0, -lastY() / SEGMENT_LENGTH, null);
@@ -154,9 +159,11 @@ export function buildTrack(stage: StageDef): Track {
       if (!seg || seg.marker) continue;
       if (rule.chance !== undefined && rng() > rule.chance) continue;
       const side = rule.side === 'both' ? (rng() < 0.5 ? 'left' : 'right') : rule.side;
-      const isWater = seg.water === side;
+      const isWater = seg.water === side || seg.water === 'both';
       const where = rule.where ?? 'any';
-      if ((where === 'water' && !isWater) || (where === 'land' && isWater)) continue;
+      if (where === 'water' && !isWater) continue;
+      if (where === 'land' && (isWater || seg.city)) continue;
+      if (where === 'city' && (isWater || !seg.city)) continue;
       const mag = randRange(rng, rule.offset[0], rule.offset[1]);
       addSprite(i, rule.sprite, side === 'left' ? -mag : mag);
     }
